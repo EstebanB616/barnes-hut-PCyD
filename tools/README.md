@@ -7,6 +7,8 @@ Herramientas en Python + numpy que comparten las cuatro versiones: generan las e
 | `particles_io.py` | Lee y escribe archivos de partículas y de vectores por partícula |
 | `gen_uniform.py` | Genera la distribución uniforme del enunciado, con semilla fija |
 | `direct_sum.py` | Suma directa O(N²) en float64: aceleraciones, potencial y energía |
+| `compare_forces.py` | Error relativo por partícula frente a una referencia (mediana, p99, máximo) |
+| `theta_sweep.py` | Tabla de error y costo de Barnes–Hut serial frente a la directa para varios θ |
 
 Todos los comandos se ejecutan **desde la raíz del repositorio** y como módulo (`-m`). En Windows, usa `py` si `python` abre la Microsoft Store.
 
@@ -59,13 +61,27 @@ Imprime N, K, U, E y la comprobación de la tercera ley (`|sum m*a| / sum m*|a|`
 
 Tiempos de referencia en el portátil de Esteban (aceleraciones + potencial): N = 5000 → ~6 s, N = 20000 → ~75 s. Está pensada para N de verificación (hasta ~20k); para N mayores el costo crece como N².
 
+## Comparar Barnes–Hut con la suma directa
+
+Comparar dos archivos de aceleraciones:
+
+```powershell
+py -m tools.compare_forces --test data/bh_5000_acc.txt --ref data/uniform_5000_acc.txt
+```
+
+Barrido de θ (genera N uniformes o lee un archivo):
+
+```powershell
+py -m tools.theta_sweep --n 2000 --thetas 0 0.3 0.5 0.7 1.0
+```
+
 ## Pruebas
 
 ```powershell
 py -m unittest -v
 ```
 
-Usa solo `unittest` de la biblioteca estándar; no hace falta instalar nada además de numpy. Las pruebas están en [tests/test_reference.py](../tests/test_reference.py) y cubren:
+Usa solo `unittest` de la biblioteca estándar; no hace falta instalar nada además de numpy. Las pruebas de Barnes–Hut serial están en [tests/test_bh_serial.py](../tests/test_bh_serial.py) (ver [python_mp/README.md](../python_mp/README.md)). Las de estas herramientas están en [tests/test_reference.py](../tests/test_reference.py) y cubren:
 
 - **Generador:** reproducibilidad con la misma semilla, semilla por defecto = N, posiciones en [0, 1)³, v = 0, m = 1/N y Σm = 1.
 - **Lectura/escritura:** ida y vuelta sin pérdida; comas, comentarios y encabezado; errores con número de línea (columnas, texto, masa ≤ 0, nan).
