@@ -16,6 +16,7 @@ COMMANDS = [
     "tools.compare_forces",
     "tools.theta_sweep",
     "python_mp.bh_serial",
+    "python_mp.sim_serial",
 ]
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

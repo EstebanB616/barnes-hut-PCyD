@@ -2,6 +2,9 @@
 data/*
 !data/.gitkeep
 
+# Salidas de las simulaciones (--out, por defecto out/run)
+out/
+
 # Binarios y objetos de C / MPI / CUDA
 *.o
 *.a
