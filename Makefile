@@ -11,8 +11,10 @@ c:      ## H6-H7: versión C con OpenMP
 mpi:    ## H8: versión MPI
 	@echo "pendiente (H8)"
 
-test:   ## H2+: verificación contra la suma directa
-	@echo "pendiente (H2)"
+PYTHON ?= python3
+
+test:   ## Pruebas de referencia (generador, E/S, suma directa)
+	$(PYTHON) -m unittest -v
 
 bench:  ## H10: escalado 1/2/4/8/12/16
 	@echo "pendiente (H10)"

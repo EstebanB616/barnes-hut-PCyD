@@ -4,7 +4,7 @@ Simulación gravitacional de N cuerpos con el algoritmo de Barnes–Hut, paralel
 Python con `multiprocessing`, MPI, C con OpenMP y CUDA (Google Colab).
 Proyecto final de PCyD.
 
-Las decisiones técnicas comunes (suavizado, criterio de apertura, integrador, formato, tolerancias) están en [DECISIONS.md](DECISIONS.md).
+La especificación común (formato, parámetros, fuerza, criterio de apertura, integrador, pruebas y mediciones) está en [SPEC.md](SPEC.md); el registro de lo acordado, en [DECISIONS.md](DECISIONS.md).
 
 ## Estructura
 
@@ -24,6 +24,15 @@ report/       Informe (máx. 6 páginas)
 ## Formato de entrada
 
 Archivo de texto con N filas y 7 columnas: `x y z vx vy vz m` (separadas por espacios o comas).
+El detalle de la entrada y de las salidas está en [tools/README.md](tools/README.md).
+
+## Pruebas de referencia
+
+Desde la raíz del repositorio (en Windows, `py` en lugar de `python`):
+
+```
+python -m unittest -v
+```
 
 ## Plan de hitos
 
