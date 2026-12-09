@@ -1,67 +1,96 @@
-# Decisiones técnicas
+# Registro de decisiones
 
-Registro de decisiones que deben ser iguales en todas las versiones (Python, C/OpenMP, MPI, CUDA).
-Cada decisión tiene un estado:
+Este archivo registra **qué se acordó, cuándo y quién**. El contrato técnico está en [SPEC.md](SPEC.md):
 
-- **Fijada**: se usa así hasta que una medición justifique cambiarla (anotar el cambio abajo, con fecha).
-- **Propuesta**: valor por defecto razonable, falta confirmarlo con una medición o con el profesor.
-- **Pendiente**: hay que decidir antes del hito indicado.
+- `D1`–`D20`: decisiones del contrato común. El valor vigente está en SPEC.md §9; aquí solo se anota cuándo pasan a *acordada* o cambian.
+- `CORE-`, `PY-`, `OMP-`, `MPI-`, `CU-`, `ENV-`: decisiones de diseño internas de cada versión, que no obligan a las demás.
 
-Máquina de desarrollo: Intel i5-13420H, 4 núcleos P (con HT) + 4 núcleos E = 8 físicos / 12 lógicos, 23.6 GB RAM, WSL2 Ubuntu.
+Cómo se registra un cambio: se añade una fila al registro de la sección 4 y, si es un D#, se actualiza también SPEC.md en el mismo pull request.
+
+Equipo: Esteban y Juancho.
+
+---
+
+## 1. Estado de las decisiones del contrato (SPEC.md §9)
+
+| # | Tema | Estado | Fecha | Acordado por |
+|---|---|---|---|---|
+| D1 | Valor de ε | propuesta | | |
+| D2 | dt | propuesta | | |
+| D3 | Variante del leapfrog | propuesta | | |
+| D4 | Distancia y tamaño en el criterio de apertura | propuesta | | |
+| D5 | Celda propia con θ > 0.577 | propuesta | | |
+| D6 | Cubo raíz | propuesta | | |
+| D7 | Margen y bits de Morton | propuesta | | |
+| D8 | Hojas y bucket a profundidad máxima | propuesta | | |
+| D9 | Precisión en CUDA / cuadrupolo | propuesta | | |
+| D10 | Energía con N grande | propuesta | | |
+| D11 | Umbrales de error T4–T6 | propuesta | | |
+| D12 | Formato del archivo de la demo | propuesta | | |
+| D13 | Numba y pasos de Python con 200k | **pendiente** (preguntar al profesor) | | |
+| D14 | Lenguaje e implementación de MPI | propuesta | | |
+| D15 | OpenMP o pthreads | propuesta | | |
+| D16 | Máquina de referencia | **pendiente** | | |
+| D17 | Base del speedup | propuesta | | |
+| D18 | Flags de compilación | propuesta | | |
+| D19 | Árbol en CUDA y asignación a warps | propuesta | | |
+| D20 | Reparto del trabajo y flujo de git | **pendiente** | | |
+
+## 2. Decisiones de diseño por versión
+
+Cada versión tiene un responsable (D20), que es quien propone estas decisiones. El otro integrante las revisa en el pull request y debe poder justificarlas en la sustentación.
+
+| # | Versión | Decisión | Propuesta | Se decide en | Estado |
+|---|---|---|---|---|---|
+| CORE-1 | Común | Disposición del árbol en memoria | Arreglos planos SoA: `first_child`, `n_children`, `mass`, `com_x/y/z`, `size`, `next` (recorrido sin pila), `first_particle`, `n_particles` | H3 | propuesta |
+| PY-1 | Python | Cómo se comparte el árbol | A: lo construye el padre y lo deja en `shared_memory`; B: cada worker lo reconstruye. Se miden ambas; Pool persistente (`spawn` en Windows) | H5 | pendiente (se mide) |
+| OMP-1 | C/OpenMP | Construcción paralela del árbol | A partir del orden Morton (sin candados) | H7 | propuesta |
+| OMP-2 | C/OpenMP | Balanceo de carga entre hilos | Costo por partícula = interacciones del paso anterior; reparto por costo acumulado o `schedule(dynamic, chunk)` | H7 | propuesta |
+| MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado | H8a | propuesta |
+| MPI-2 | MPI | Intercambio del árbol | Árbol esencial local: para cada rank destino se recorre el árbol local frente a su caja y se envían solo las celdas necesarias; `MPI_Alltoallv` | H8b | propuesta |
+| CU-1 | CUDA | Recorrido | Iterativo con pila por hilo, partículas en orden Morton; variante con voto de warp | H9d | propuesta |
+| ENV-1 | Entorno | Afinidad de hilos | `OMP_PLACES=cores`, `OMP_PROC_BIND=close`; anotar qué núcleos se usan | H7 | propuesta |
+| ENV-2 | Entorno | Ubicación del repo para compilar en WSL | Clonar en `~/` dentro de WSL; OneDrive + `/mnt/c` es lento y sincroniza binarios | H6 | pendiente |
+
+## 3. Máquinas
+
+| Integrante | CPU | Núcleos físicos / lógicos | RAM | SO / WSL |
+|---|---|---|---|---|
+| Esteban | Intel i5-13420H (4 P con HT + 4 E) | 8 / 12 | 23.6 GB | Windows 11 + WSL2 Ubuntu |
+| Juancho | | | | |
+
 GPU: Colab, normalmente T4.
 
----
+## 4. Registro de cambios
 
-## Física y números
-
-| # | Decisión | Valor | Estado | Hito |
+| Fecha | Decisión | Cambio | Motivo / medición | Quién |
 |---|---|---|---|---|
-| D1 | Constante gravitacional | G = 1 (lo fija el enunciado) | Fijada | — |
-| D2 | Suavizado | Plummer: **a_i = Σ m_j r_ij / (r_ij² + ε²)^{3/2}**, potencial **Φ = −Σ m_i m_j / √(r_ij² + ε²)** (pares i<j). ε = 0.01 | Propuesta (ε) | H2 |
-| D3 | Paso de tiempo | dt = 1e-3. Con ρ = 1, t_ff ≈ 0.54, así que 100 pasos (t = 0.1) no llegan al colapso | Propuesta | H4 |
-| D4 | Integrador | Leapfrog KDK. Se calcula a(t₀) antes del bucle; cada paso = 1 evaluación de fuerzas | Propuesta | H4 |
-| D5 | Criterio de apertura | Celda aceptada si **s / d < θ**, s = lado del cubo de la celda, d = distancia de la partícula al centro de masa de la celda. θ por defecto = 0.5, parámetro de línea de comandos | Fijada | H3 |
-| D6 | Correctitud de fuerzas | N de verificación = 2000–5000. Error relativo por partícula \|a_BH − a_dir\| / \|a_dir\|; reportar mediana y percentil 99 por θ. Umbral para θ = 0.5: p99 < 1e-2 (ajustar con la tabla de H3) | Propuesta | H3 |
-| D7 | Conservación de energía | \|ΔE / E₀\| < 1e-3 en 100 pasos | Propuesta | H4 |
+| 2026-11-27 | — | Primera versión de decisiones (H0, proyecto individual) | — | Esteban |
+| 2026-12-09 | Todas | Se pasa a equipo de dos. El contrato común se mueve a SPEC.md (D1–D20); este archivo queda como registro. La numeración anterior (D1–D26) se sustituye según la tabla de equivalencias | Evitar dos numeraciones D# distintas | Esteban |
 
-## Árbol
+### Equivalencias con la numeración anterior
 
-| # | Decisión | Valor | Estado | Hito |
-|---|---|---|---|---|
-| D8 | Cubo raíz | Recalculado cada paso: min/max de posiciones, cubo con el lado mayor (+ pequeño margen) | Fijada | H3 |
-| D9 | Construcción | Por claves de Morton de 63 bits (21 bits por eje), partículas ordenadas por clave. Python puede empezar con inserción simple en H3 | Propuesta | H6 |
-| D10 | Partículas coincidentes / muy concentradas | Profundidad máxima = 21 niveles; si se alcanza, la hoja guarda varias partículas (bucket) y se suman directo. Evita recursión infinita | Propuesta | H3 |
-| D11 | Disposición en memoria | Arreglos planos SoA: `first_child`, `n_children` (o `child[8]`), `mass`, `com_x/y/z`, `size`, `next` (para recorrido sin pila), `first_particle`, `n_particles`. Mismo diseño en Python (shared memory) y CUDA | Propuesta | H3 |
-
-## Por versión
-
-| # | Decisión | Opciones | Estado | Hito |
-|---|---|---|---|---|
-| D12 | ¿Se permite Numba en Python? | Sí → recorrido compilado. No → recorrido vectorizado con numpy | **Pendiente: preguntar al profesor** | H5 |
-| D13 | Estrategia Python | A: árbol construido por el padre en `shared_memory`; B: cada worker reconstruye. Medir ambas. Pool persistente (arranque `spawn` en Windows) | Pendiente (se decide midiendo) | H5 |
-| D14 | Balanceo de carga | Costo por partícula = nº de interacciones del paso anterior (costzones). OpenMP: corte por costo o `schedule(dynamic, chunk)`; MPI: corte de la curva de Morton por costo acumulado | Propuesta | H7 |
-| D15 | Lenguaje MPI | C reutilizando `c/core/` (recomendado) o mpi4py | Pendiente | H8 |
-| D16 | Implementación MPI | OpenMPI o MPICH en WSL2 | Pendiente | H8 |
-| D17 | Intercambio del árbol en MPI | Árbol esencial local (LET): cada rank recorre su árbol local frente a la caja del rank destino, abre las celdas que no cumplen el criterio respecto a cualquier punto de esa caja y envía solo las celdas resultantes; `MPI_Alltoallv` (colectivo, sin deadlock por orden de send/recv) | Propuesta | H8b |
-| D18 | Precisión CUDA | float32 en el recorrido (fp64 en T4 es ~1/32 del rendimiento). Tolerancias de D6 se revisan para float | Propuesta | H9 |
-| D19 | Árbol en CUDA | Construcción tipo Karras (árbol radix sobre claves Morton) + centros de masa de abajo hacia arriba con contadores atómicos | Propuesta | H9c |
-| D20 | Recorrido en CUDA | Iterativo con pila por hilo; partículas ordenadas por Morton para que un warp tenga caminos parecidos. Variante: voto de warp (abrir si algún lane lo necesita) | Propuesta | H9d |
-
-## Medición y entorno
-
-| # | Decisión | Valor | Estado | Hito |
-|---|---|---|---|---|
-| D21 | Qué se mide | Solo el bucle de simulación (sin E/S). 1 paso de calentamiento, mediana de 3–5 corridas | Fijada | H10 |
-| D22 | Hilos / procesos | 1, 2, 4, 8 (enunciado) + 12 y 16 (más que núcleos). `OMP_PLACES=cores`, `OMP_PROC_BIND=close` y anotar qué núcleos (P/E) se usan | Propuesta | H7 |
-| D23 | Formato de entrada | N filas × 7 columnas: x y z vx vy vz m. Lector que acepte comas o espacios y un encabezado opcional | Fijada | H1 |
-| D24 | Formato de tiempos | CSV común: `version,N,theta,workers,step,phase,seconds`. Fases: `bbox`, `sort`, `build`, `com`, `force`, `integrate`, `comm` | Propuesta | H5 |
-| D25 | Ubicación del repo | Está en OneDrive. Para compilar en WSL conviene clonarlo en `~/` (el acceso a `/mnt/c` es lento y OneDrive sincroniza binarios) | Pendiente | H6 |
-| D26 | Git | Una rama por hito (`hN-nombre`), merge a `main` al verificar, tag `hN` | Fijada | — |
-
----
-
-## Registro de cambios
-
-| Fecha | Decisión | Cambio | Motivo / medición |
-|---|---|---|---|
-| 2026-11-27 | — | Documento creado (Hito 0) | — |
+| Antes | Ahora |
+|---|---|
+| D1 G = 1, D2 suavizado | SPEC §3 y D1 |
+| D3 dt | D2 |
+| D4 integrador | D3 |
+| D5 criterio de apertura | D4 |
+| D6 error de fuerzas, D7 energía | D11 |
+| D8 cubo raíz | D6 |
+| D9 construcción por Morton | D7 y OMP-1 |
+| D10 partículas coincidentes | D8 |
+| D11 disposición en memoria | CORE-1 |
+| D12 Numba | D13 |
+| D13 estrategia Python | PY-1 |
+| D14 balanceo | OMP-2 y MPI-1 |
+| D15–D16 lenguaje / implementación MPI | D14 |
+| D17 intercambio MPI | MPI-2 |
+| D18 precisión CUDA | D9 |
+| D19 árbol CUDA | D19 |
+| D20 recorrido CUDA | CU-1 |
+| D21 qué se mide, D22 hilos | SPEC §8 y ENV-1 |
+| D23 formato de entrada | SPEC §1 |
+| D24 CSV de tiempos | SPEC §8 (el formato cambió) |
+| D25 ubicación del repo | ENV-2 |
+| D26 una rama por hito | Sustituida por D20 |
