@@ -109,7 +109,7 @@ def total_momentum(vel, mass):
 def main():
     parser = argparse.ArgumentParser(description="Suma directa O(N²) de referencia.")
     parser.add_argument("--input", required=True, help="archivo de partículas (N × 7)")
-    parser.add_argument("--eps", type=float, default=0.01, help="suavizado ε (por defecto 0.01)")
+    parser.add_argument("--eps", type=float, default=0.01, help="suavizado eps (por defecto 0.01)")
     parser.add_argument("--out", default=None, help="archivo para las aceleraciones (ax ay az)")
     args = parser.parse_args()
 

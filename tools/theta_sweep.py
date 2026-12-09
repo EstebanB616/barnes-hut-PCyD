@@ -20,7 +20,7 @@ from tools.particles_io import read_particles
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Error de Barnes–Hut frente a la suma directa según θ.")
+    parser = argparse.ArgumentParser(description="Error de Barnes–Hut frente a la suma directa según theta.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--n", type=int, help="generar N partículas uniformes (semilla = N)")
     source.add_argument("--input", help="archivo de partículas (N × 7)")

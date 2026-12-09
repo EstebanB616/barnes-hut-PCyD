@@ -115,7 +115,7 @@ def main():
     parser = argparse.ArgumentParser(description="Barnes–Hut serial: aceleraciones de un archivo.")
     parser.add_argument("--input", required=True, help="archivo de partículas (N × 7)")
     parser.add_argument("--theta", type=float, default=0.5, help="criterio de apertura (por defecto 0.5)")
-    parser.add_argument("--eps", type=float, default=0.01, help="suavizado ε (por defecto 0.01)")
+    parser.add_argument("--eps", type=float, default=0.01, help="suavizado eps (por defecto 0.01)")
     parser.add_argument("--out", default=None, help="archivo para las aceleraciones (ax ay az)")
     args = parser.parse_args()
 
