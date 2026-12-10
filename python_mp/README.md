@@ -50,6 +50,16 @@ para cada paso:
 
 ## Uso
 
+Todos los comandos se ejecutan desde la raíz del repositorio. Los archivos de `data/` no se versionan: **primero hay que generarlos**, porque si no, los comandos fallan con `FileNotFoundError`:
+
+```powershell
+py -m tools.gen_uniform --n 1000 --out data/uniform_1000.txt
+```
+
+```powershell
+py -m tools.gen_uniform --n 5000 --out data/uniform_5000.txt
+```
+
 Solo fuerzas (un instante):
 
 ```powershell
