@@ -43,7 +43,7 @@ Cada versión tiene un responsable (D20), que es quien propone estas decisiones.
 | # | Versión | Decisión | Propuesta | Se decide en | Estado |
 |---|---|---|---|---|---|
 | CORE-1 | Común | Disposición del árbol en memoria | Arreglos planos SoA: `first_child`, `n_children`, `mass`, `com_x/y/z`, `size`, `next` (recorrido sin pila), `first_particle`, `n_particles` | H3 | propuesta |
-| PY-1 | Python | Cómo se comparte el árbol | A: lo construye el padre y lo deja en `shared_memory`; B: cada worker lo reconstruye. Se miden ambas; Pool persistente (`spawn` en Windows) | H5 | pendiente (se mide) |
+| PY-1 | Python | Cómo se comparte el árbol | **`shared`**: lo construye el padre y lo deja en `shared_memory`. Se midieron también `rebuild` (cada worker lo reconstruye) y `pickle` (se envía como argumento); ver python_mp/README.md. Pool persistente (`spawn`) | H5 | propuesta (medida en el portátil de Esteban; repetir en la máquina de D16) |
 | OMP-1 | C/OpenMP | Construcción paralela del árbol | A partir del orden Morton (sin candados) | H7 | propuesta |
 | OMP-2 | C/OpenMP | Balanceo de carga entre hilos | Costo por partícula = interacciones del paso anterior; reparto por costo acumulado o `schedule(dynamic, chunk)` | H7 | propuesta |
 | MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado | H8a | propuesta |
@@ -67,6 +67,7 @@ GPU: Colab, normalmente T4.
 |---|---|---|---|---|
 | 2026-11-27 | — | Primera versión de decisiones (H0, proyecto individual) | — | Esteban |
 | 2026-12-09 | Todas | Se pasa a equipo de dos. El contrato común se mueve a SPEC.md (D1–D20); este archivo queda como registro. La numeración anterior (D1–D26) se sustituye según la tabla de equivalencias | Evitar dos numeraciones D# distintas | Esteban |
+| 2026-12-09 | PY-1 | Se propone `shared` frente a `rebuild` y `pickle` | N = 20000, 12 workers: shared 3.02 s, pickle 3.07 s, rebuild 12.4 s por evaluación; rebuild empeora desde 8 workers. Detalle en python_mp/README.md | Esteban |
 
 ### Equivalencias con la numeración anterior
 

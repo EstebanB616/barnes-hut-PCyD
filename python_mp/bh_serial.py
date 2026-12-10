@@ -46,7 +46,19 @@ def accelerations(pos, mass, eps, theta, tree=None, open_own_cell=True):
         raise ValueError(f"theta debe ser >= 0 y es {theta}")
     if tree is None:
         tree = build_octree(pos, mass)
+    return accelerations_for(range(len(mass)), pos, mass, tree, eps, theta, open_own_cell)
 
+
+def accelerations_for(targets, pos, mass, tree, eps, theta, open_own_cell=True):
+    """Aceleraciones solo de las partículas `targets` (índices originales).
+
+    Es el recorrido de Barnes–Hut sin la construcción del árbol. La versión
+    serial lo llama con todas las partículas; la versión con multiprocessing,
+    con el trozo que le toca a cada worker. El árbol debe contener a todas
+    las partículas, no solo a las de `targets`.
+
+    Devuelve (acc, interactions) con una fila por elemento de `targets`.
+    """
     # Listas de Python: en un bucle escalar son mucho más rápidas que numpy.
     px, py, pz = pos[:, 0].tolist(), pos[:, 1].tolist(), pos[:, 2].tolist()
     pm = mass.tolist()
@@ -58,11 +70,11 @@ def accelerations(pos, mass, eps, theta, tree=None, open_own_cell=True):
     order, rank = tree.order.tolist(), tree.rank.tolist()
 
     eps2 = eps * eps
-    n = len(pm)
-    acc = np.zeros((n, 3))
-    interactions = np.zeros(n, dtype=np.int64)
+    targets = [int(i) for i in targets]
+    acc = np.zeros((len(targets), 3))
+    interactions = np.zeros(len(targets), dtype=np.int64)
 
-    for i in range(n):
+    for k, i in enumerate(targets):
         xi, yi, zi = px[i], py[i], pz[i]
         ri = rank[i]
         ax = ay = az = 0.0
@@ -105,8 +117,8 @@ def accelerations(pos, mass, eps, theta, tree=None, open_own_cell=True):
             first = first_child[node]
             stack.extend(range(first, first + n_children[node]))
 
-        acc[i] = (ax, ay, az)
-        interactions[i] = count
+        acc[k] = (ax, ay, az)
+        interactions[k] = count
 
     return acc, interactions
 
