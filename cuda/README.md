@@ -112,22 +112,24 @@ Medidos el 2026-12-10 ejecutando el notebook completo (`jupyter nbconvert --exec
 
 El recorrido es el 75–82 % del total. El ordenamiento y la construcción juntos son el 15–25 %.
 
-**Estrategias** (N = 100 000, 20 pasos, recorrido):
+**Estrategias** (N = 100 000, recorrido en 20 pasos, **una sola corrida por configuración**, provisional):
 
-| Estrategia | Bloque | Asignación | Recorrido (s) | Interacciones/s |
+| Estrategia | Bloque | Asignación | Corrida 1 (s) | Corrida 2 (s) |
 |---|---|---|---|---|
-| warp | 128 | morton | 0.070 | 1.75e10 |
-| warp | 256 | morton | 0.071 | 1.73e10 |
-| warp | 32 | morton | 0.097 | 1.26e10 |
-| thread | 128 | morton | 0.105 | 1.17e10 |
-| thread | 128 | input | 0.228 | 5.3e9 |
-| warp | 128 | input | 0.520 | 2.3e9 |
+| warp | 128 | morton | 0.070 | 0.099 |
+| warp | 256 | morton | 0.071 | 0.067 |
+| warp | 32 | morton | 0.097 | 0.100 |
+| thread | 128 | morton | 0.105 | 0.095 |
+| thread | 128 | input | 0.228 | 0.211 |
+| warp | 128 | input | 0.520 | 0.500 |
 
-- `warp` es 1.5 veces más rápido que `thread` cuando el warp tiene partículas vecinas.
-- Sin orden de Morton (`input`), `warp` es el peor: recorre la unión de los árboles de 32 partículas dispersas. Es el ejemplo para la demo de por qué se ordena.
-- Con bloques de 32 hay pocos warps por SM para ocultar la latencia.
+Las dos corridas son del 2026-12-10 en Colab T4: la primera la ejecuté yo; la segunda es la sesión guardada en el notebook. Con una sola corrida corta, el reloj variable de la GPU pesa tanto como la diferencia entre estrategias. Por eso `warp` con bloque 128 salió 1.5 veces más rápido que `thread` en la primera y algo más lento en la segunda.
 
-**θ** (error frente a la suma directa con N = 5000; recorrido con N = 100 000 y 20 pasos):
+El notebook ahora mide 5 rondas alternadas de 100 pasos por configuración y reporta la mediana, el mínimo y el máximo (sección 8). Esta tabla se reemplaza con esa medición. Hasta entonces:
+- **Se sostiene en las dos corridas:** sin orden de Morton (`input`), `warp` es el peor, unas 5 veces más lento que con `morton`, porque recorre la unión de los árboles de 32 partículas dispersas. Es el ejemplo para la demo de por qué se ordena.
+- **Está por confirmar:** cuánto gana `warp` frente a `thread` con partículas vecinas, y el efecto del tamaño de bloque.
+
+**θ** (error frente a la suma directa con N = 5000; recorrido con N = 100 000 y 20 pasos, una corrida; el notebook ahora usa 100 pasos y la mediana de 3):
 
 | θ | Error mediano | p99 | Máximo | Recorrido (s) |
 |---|---|---|---|---|
