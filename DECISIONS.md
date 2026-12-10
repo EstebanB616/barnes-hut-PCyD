@@ -23,7 +23,7 @@ Equipo: Esteban y Juancho.
 | D6 | Cubo raíz | propuesta | | |
 | D7 | Margen y bits de Morton | propuesta | | |
 | D8 | Hojas y bucket a profundidad máxima | propuesta | | |
-| D9 | Precisión en CUDA / cuadrupolo | propuesta | | |
+| D9 | Precisión en CUDA / cuadrupolo | propuesta (implementada en CUDA: recorrido en float con suma de Kahan, resto en double, sin cuadrupolo) | | |
 | D10 | Energía con N grande | propuesta | | |
 | D11 | Umbrales de error T4–T6 | propuesta | | |
 | D12 | Formato del archivo de la demo | propuesta | | |
@@ -33,7 +33,7 @@ Equipo: Esteban y Juancho.
 | D16 | Máquina de referencia | **pendiente** | | |
 | D17 | Base del speedup | propuesta | | |
 | D18 | Flags de compilación | propuesta | | |
-| D19 | Árbol en CUDA y asignación a warps | propuesta | | |
+| D19 | Árbol en CUDA y asignación a warps | propuesta (implementada: octree plano en preorden a partir de las claves ordenadas, un hilo por partícula en orden Morton) | | |
 | D20 | Reparto del trabajo y flujo de git | **pendiente** | | |
 
 ## 2. Decisiones de diseño por versión
@@ -48,7 +48,7 @@ Cada versión tiene un responsable (D20), que es quien propone estas decisiones.
 | OMP-2 | C/OpenMP | Balanceo de carga entre hilos | **`schedule(dynamic, 64)`** sobre el orden Morton. `costzones` (interacciones del paso anterior) y `static` quedan como opción `--schedule` para comparar | H7 | implementada (medida en el portátil de Esteban) |
 | MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado (interacciones del paso anterior + 1). Cortes por bisección sobre el valor de la clave con `MPI_Allreduce` de sumas enteras; migración con `MPI_Alltoallv`. `--balance count` para comparar | H8a | implementada (propuesta) |
 | MPI-2 | MPI | Intercambio del árbol | Árbol esencial local: árbol superior armado con la lista de celdas rama (`MPI_Allgatherv`); para cada rank destino se recorre cada rama propia frente a su caja y se envían solo las celdas que puede abrir (las demás, como monopolo sin hijos); `MPI_Alltoallv`. Ver c/README.md | H8b | implementada (propuesta) |
-| CU-1 | CUDA | Recorrido | Iterativo con pila por hilo, partículas en orden Morton; variante con voto de warp | H9d | propuesta |
+| CU-1 | CUDA | Recorrido | Sin pila: preorden con `skip`. **`warp`** (por defecto): el warp avanza junto y baja si algún hilo abre (`__any_sync`), sin cambiar las interacciones de cada partícula. `thread` queda como opción. Ver cuda/README.md | H9d | implementada (medida en Colab T4) |
 | ENV-1 | Entorno | Afinidad de hilos | `OMP_PLACES=cores`, `OMP_PROC_BIND=close`; anotar qué núcleos se usan | H7 | propuesta |
 | ENV-2 | Entorno | Ubicación del repo para compilar en WSL | Clonar en `~/` dentro de WSL; OneDrive + `/mnt/c` es lento y sincroniza binarios | H6 | pendiente |
 
@@ -70,6 +70,7 @@ GPU: Colab, normalmente T4.
 | 2026-12-09 | PY-1 | Se propone `shared` frente a `rebuild` y `pickle` | N = 20000, 12 workers: shared 3.02 s, pickle 3.07 s, rebuild 12.4 s por evaluación; rebuild empeora desde 8 workers. Detalle en python_mp/README.md | Esteban |
 | 2026-12-09 | OMP-1, OMP-2 | Versión C/OpenMP: árbol por Morton sin candados; reparto `dynamic` por defecto | Cúmulo N = 50000, 8 hilos, fase force: static 1.22 s (desbalance 1.56), costzones 0.95 s (1.11), dynamic 0.90 s (1.00). Uniforme N = 20000: speedup 4.7 con 8 hilos. Detalle en c/README.md | Esteban |
 | 2026-12-10 | MPI-1, MPI-2, D14 | Versión MPI: Morton cortada por costo (bisección con Allreduce) y árbol esencial local con una caja por grupo de ramas (nivel 3) | Fuerzas idénticas a OpenMP con 1–8 procesos. Uniforme N = 100000, 8 procesos: speedup 3.7, árbol por rank 20 % del completo, 5.3 MB por paso. Cúmulo gaussiano, 8 procesos: desbalance 1.56 (count) frente a 1.09 (cost). Con una sola caja por rank, un rank recibía casi todo el árbol. Detalle en c/mpi/README.md | Esteban |
+| 2026-12-10 | CU-1, D9, D19 | Versión CUDA: árbol plano construido en paralelo desde Morton, recorrido sin pila con estrategia `warp` y acumuladores float con Kahan | Colab T4, uniforme, θ = 0.5, 100 pasos: 1.29 ms/paso con N = 20000 y 8.77 ms/paso con N = 200000 (recorrido 75–82 %). N = 100000: `warp` 0.070 s frente a `thread` 0.105 s (20 pasos); sin orden Morton, 0.52 s. Sin Kahan, el error T5 llegaba a 1.25e-5; con Kahan, 3.1e-6. compute-sanitizer: 0 errores. Detalle en cuda/README.md | Esteban |
 
 ### Equivalencias con la numeración anterior
 

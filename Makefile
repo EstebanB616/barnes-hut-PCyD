@@ -1,5 +1,5 @@
 # Makefile raíz. Los objetivos se irán completando hito a hito.
-# Compilar en WSL2 (gcc + OpenMP, OpenMPI). CUDA se compila en Colab.
+# Compilar en WSL2 (gcc + OpenMP, OpenMPI). CUDA se compila en Colab (make cuda).
 
 CC      ?= gcc
 # D18: -O3 -march=native, sin -ffast-math (cambiaría los resultados de T5).
@@ -10,7 +10,7 @@ LDLIBS   = -lm
 CORE_SRC = c/core/particles.c c/core/morton.c c/core/octree.c c/core/force.c c/core/integrate.c
 CORE_HDR = $(CORE_SRC:.c=.h)
 
-.PHONY: all c mpi test bench clean
+.PHONY: all c mpi cuda cuda-debug test bench clean
 
 all: c mpi
 
@@ -30,6 +30,26 @@ mpi: bin/bh_mpi   ## Versión MPI (OpenMPI, D14); reutiliza c/core
 bin/bh_mpi: $(MPI_SRC) $(MPI_HDR) $(CORE_SRC) $(CORE_HDR)
 	mkdir -p bin
 	$(MPICC) $(CFLAGS) $(OMPFLAGS) -o $@ $(MPI_SRC) $(CORE_SRC) $(LDLIBS)
+
+NVCC      ?= nvcc
+# -arch=native: la GPU de la máquina (en Colab, normalmente una T4, sm_75).
+NVCC_ARCH ?= -arch=native
+NVCCFLAGS ?= -O3 -std=c++17 $(NVCC_ARCH)
+
+cuda: bin/bh_cuda   ## Versión CUDA (Colab). particles.c se compila como C con gcc.
+
+bin/bh_cuda: cuda/bh_cuda.cu c/core/particles.c c/core/particles.h
+	mkdir -p bin build
+	$(CC) $(CFLAGS) -c -o build/particles_cuda.o c/core/particles.c
+	$(NVCC) $(NVCCFLAGS) -o $@ cuda/bh_cuda.cu build/particles_cuda.o
+
+# Para compute-sanitizer: -lineinfo da archivo y línea en los informes.
+cuda-debug: bin/bh_cuda_dbg
+
+bin/bh_cuda_dbg: cuda/bh_cuda.cu c/core/particles.c c/core/particles.h
+	mkdir -p bin build
+	$(CC) $(CFLAGS) -c -o build/particles_cuda.o c/core/particles.c
+	$(NVCC) $(NVCCFLAGS) -lineinfo -o $@ cuda/bh_cuda.cu build/particles_cuda.o
 
 PYTHON ?= python3
 
