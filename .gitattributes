@@ -1,0 +1,7 @@
+# Los scripts de bash y el Makefile se ejecutan en WSL/Linux: siempre con
+# finales de línea LF, aunque el repo se clone en Windows (con CRLF, bash
+# falla con "$'\r': command not found").
+*.sh      text eol=lf
+Makefile  text eol=lf
+*.c       text eol=lf
+*.h       text eol=lf

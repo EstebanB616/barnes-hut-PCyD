@@ -44,8 +44,8 @@ Cada versión tiene un responsable (D20), que es quien propone estas decisiones.
 |---|---|---|---|---|---|
 | CORE-1 | Común | Disposición del árbol en memoria | Arreglos planos SoA: `first_child`, `n_children`, `mass`, `com_x/y/z`, `size`, `next` (recorrido sin pila), `first_particle`, `n_particles` | H3 | propuesta |
 | PY-1 | Python | Cómo se comparte el árbol | **`shared`**: lo construye el padre y lo deja en `shared_memory`. Se midieron también `rebuild` (cada worker lo reconstruye) y `pickle` (se envía como argumento); ver python_mp/README.md. Pool persistente (`spawn`) | H5 | propuesta (medida en el portátil de Esteban; repetir en la máquina de D16) |
-| OMP-1 | C/OpenMP | Construcción paralela del árbol | A partir del orden Morton (sin candados) | H7 | propuesta |
-| OMP-2 | C/OpenMP | Balanceo de carga entre hilos | Costo por partícula = interacciones del paso anterior; reparto por costo acumulado o `schedule(dynamic, chunk)` | H7 | propuesta |
+| OMP-1 | C/OpenMP | Construcción paralela del árbol | A partir del orden Morton (sin candados): merge sort con tareas, conteo de nodos y construcción recursiva con tareas; hijos reservados con `atomic capture`. Ver c/README.md | H7 | implementada (propuesta) |
+| OMP-2 | C/OpenMP | Balanceo de carga entre hilos | **`schedule(dynamic, 64)`** sobre el orden Morton. `costzones` (interacciones del paso anterior) y `static` quedan como opción `--schedule` para comparar | H7 | implementada (medida en el portátil de Esteban) |
 | MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado | H8a | propuesta |
 | MPI-2 | MPI | Intercambio del árbol | Árbol esencial local: para cada rank destino se recorre el árbol local frente a su caja y se envían solo las celdas necesarias; `MPI_Alltoallv` | H8b | propuesta |
 | CU-1 | CUDA | Recorrido | Iterativo con pila por hilo, partículas en orden Morton; variante con voto de warp | H9d | propuesta |
@@ -68,6 +68,7 @@ GPU: Colab, normalmente T4.
 | 2026-11-27 | — | Primera versión de decisiones (H0, proyecto individual) | — | Esteban |
 | 2026-12-09 | Todas | Se pasa a equipo de dos. El contrato común se mueve a SPEC.md (D1–D20); este archivo queda como registro. La numeración anterior (D1–D26) se sustituye según la tabla de equivalencias | Evitar dos numeraciones D# distintas | Esteban |
 | 2026-12-09 | PY-1 | Se propone `shared` frente a `rebuild` y `pickle` | N = 20000, 12 workers: shared 3.02 s, pickle 3.07 s, rebuild 12.4 s por evaluación; rebuild empeora desde 8 workers. Detalle en python_mp/README.md | Esteban |
+| 2026-12-09 | OMP-1, OMP-2 | Versión C/OpenMP: árbol por Morton sin candados; reparto `dynamic` por defecto | Cúmulo N = 50000, 8 hilos, fase force: static 1.22 s (desbalance 1.56), costzones 0.95 s (1.11), dynamic 0.90 s (1.00). Uniforme N = 20000: speedup 4.7 con 8 hilos. Detalle en c/README.md | Esteban |
 
 ### Equivalencias con la numeración anterior
 
