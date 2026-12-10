@@ -1,0 +1,6 @@
+fecha: 2026-12-10T18:01:17
+commit: 4ccb03c
+maquina: i5-13420H-win
+parametros: {'ns': [20000, 50000], 'workers': [1, 2, 4, 8, 12, 16], 'reps': 3, 'steps': 10, 'dist': 'uniform', 'machine': 'i5-13420H-win', 'serial': False}
+python: 3.14.8  numpy: 2.5.5
+so: Windows-11-10.0.26300-SP0  cpu: Intel64 Family 6 Model 186 Stepping 2, GenuineIntel  logicos: 12
