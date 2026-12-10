@@ -20,8 +20,16 @@ bin/bh_omp: c/openmp/main.c $(CORE_SRC) $(CORE_HDR)
 	mkdir -p bin
 	$(CC) $(CFLAGS) $(OMPFLAGS) -o $@ c/openmp/main.c $(CORE_SRC) $(LDLIBS)
 
-mpi:    ## H8: versión MPI
-	@echo "pendiente (H8)"
+MPICC   ?= mpicc
+MPI_SRC  = c/mpi/main.c c/mpi/decomp.c c/mpi/let.c
+MPI_HDR  = c/mpi/decomp.h c/mpi/let.h c/mpi/timer.h
+
+mpi: bin/bh_mpi   ## Versión MPI (OpenMPI, D14); reutiliza c/core
+
+# -fopenmp solo porque c/core usa pragmas y omp_get_wtime; corre con 1 hilo por proceso.
+bin/bh_mpi: $(MPI_SRC) $(MPI_HDR) $(CORE_SRC) $(CORE_HDR)
+	mkdir -p bin
+	$(MPICC) $(CFLAGS) $(OMPFLAGS) -o $@ $(MPI_SRC) $(CORE_SRC) $(LDLIBS)
 
 PYTHON ?= python3
 

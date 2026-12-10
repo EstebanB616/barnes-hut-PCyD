@@ -6,6 +6,8 @@ Herramientas en Python + numpy que comparten las cuatro versiones: generan las e
 |---|---|
 | `particles_io.py` | Lee y escribe archivos de partículas y de vectores por partícula |
 | `gen_uniform.py` | Genera la distribución uniforme del enunciado, con semilla fija |
+| `gen_concentrated.py` | Distribución concentrada (SPEC §7): 95 % de las partículas en un cubo de volumen 1e-3; para medir el desbalance |
+| `summarize_timing.py` | Resume un CSV de tiempos (SPEC §8): mediana por fase, speedup y eficiencia |
 | `direct_sum.py` | Suma directa O(N²) en float64: aceleraciones, potencial y energía |
 | `compare_forces.py` | Error relativo por partícula frente a una referencia (mediana, p99, máximo) |
 | `theta_sweep.py` | Tabla de error y costo de Barnes–Hut serial frente a la directa para varios θ |
@@ -49,6 +51,12 @@ Generar una distribución uniforme (semilla = N si no se indica otra):
 
 ```powershell
 py -m tools.gen_uniform --n 5000 --out data/uniform_5000.txt
+```
+
+Generar la distribución concentrada (mismo convenio de semilla):
+
+```powershell
+py -m tools.gen_concentrated --n 50000 --out data/concentrated_50000.txt
 ```
 
 Calcular la referencia directa y guardar las aceleraciones:

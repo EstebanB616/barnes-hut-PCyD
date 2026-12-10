@@ -207,6 +207,15 @@ void octree_build(Octree *t, const Particles *p, BuildTiming *timing)
     RootCube cube = root_cube(p);
     double t1 = omp_get_wtime();
 
+    octree_build_in_cube(t, p, cube, timing);
+    if (timing)
+        timing->bbox = t1 - t0;
+}
+
+void octree_build_in_cube(Octree *t, const Particles *p, RootCube cube, BuildTiming *timing)
+{
+    double t1 = omp_get_wtime();
+
     morton_keys(p, cube, t->keys);
     sort_by_key(p->n, t->keys, t->order, t->sorted_keys);
     /* order es una permutación: cada iteración escribe un rank distinto. */
@@ -236,7 +245,7 @@ void octree_build(Octree *t, const Particles *p, BuildTiming *timing)
     }
 
     if (timing) {
-        timing->bbox = t1 - t0;
+        timing->bbox = 0.0;
         timing->sort = t2 - t1;
         timing->build = t3 - t2;
     }

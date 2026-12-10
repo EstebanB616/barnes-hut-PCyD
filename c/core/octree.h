@@ -50,4 +50,9 @@ void octree_free(Octree *t);
  * Reutiliza la memoria de la llamada anterior si alcanza. */
 void octree_build(Octree *t, const Particles *p, BuildTiming *timing);
 
+/* Igual, pero dentro de un cubo raíz dado (MPI: el cubo global, común a
+ * todos los procesos, aunque cada uno construya solo con sus partículas).
+ * Requiere p->n >= 1. */
+void octree_build_in_cube(Octree *t, const Particles *p, RootCube cube, BuildTiming *timing);
+
 #endif

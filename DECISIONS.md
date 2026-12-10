@@ -28,7 +28,7 @@ Equipo: Esteban y Juancho.
 | D11 | Umbrales de error T4–T6 | propuesta | | |
 | D12 | Formato del archivo de la demo | propuesta | | |
 | D13 | Numba y pasos de Python con 200k | **pendiente** (preguntar al profesor) | | |
-| D14 | Lenguaje e implementación de MPI | propuesta | | |
+| D14 | Lenguaje e implementación de MPI | propuesta (implementada: C + OpenMPI, reutiliza c/core) | | |
 | D15 | OpenMP o pthreads | propuesta | | |
 | D16 | Máquina de referencia | **pendiente** | | |
 | D17 | Base del speedup | propuesta | | |
@@ -46,8 +46,8 @@ Cada versión tiene un responsable (D20), que es quien propone estas decisiones.
 | PY-1 | Python | Cómo se comparte el árbol | **`shared`**: lo construye el padre y lo deja en `shared_memory`. Se midieron también `rebuild` (cada worker lo reconstruye) y `pickle` (se envía como argumento); ver python_mp/README.md. Pool persistente (`spawn`) | H5 | propuesta (medida en el portátil de Esteban; repetir en la máquina de D16) |
 | OMP-1 | C/OpenMP | Construcción paralela del árbol | A partir del orden Morton (sin candados): merge sort con tareas, conteo de nodos y construcción recursiva con tareas; hijos reservados con `atomic capture`. Ver c/README.md | H7 | implementada (propuesta) |
 | OMP-2 | C/OpenMP | Balanceo de carga entre hilos | **`schedule(dynamic, 64)`** sobre el orden Morton. `costzones` (interacciones del paso anterior) y `static` quedan como opción `--schedule` para comparar | H7 | implementada (medida en el portátil de Esteban) |
-| MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado | H8a | propuesta |
-| MPI-2 | MPI | Intercambio del árbol | Árbol esencial local: para cada rank destino se recorre el árbol local frente a su caja y se envían solo las celdas necesarias; `MPI_Alltoallv` | H8b | propuesta |
+| MPI-1 | MPI | Partición del espacio | Curva de Morton cortada por costo acumulado (interacciones del paso anterior + 1). Cortes por bisección sobre el valor de la clave con `MPI_Allreduce` de sumas enteras; migración con `MPI_Alltoallv`. `--balance count` para comparar | H8a | implementada (propuesta) |
+| MPI-2 | MPI | Intercambio del árbol | Árbol esencial local: árbol superior armado con la lista de celdas rama (`MPI_Allgatherv`); para cada rank destino se recorre cada rama propia frente a su caja y se envían solo las celdas que puede abrir (las demás, como monopolo sin hijos); `MPI_Alltoallv`. Ver c/README.md | H8b | implementada (propuesta) |
 | CU-1 | CUDA | Recorrido | Iterativo con pila por hilo, partículas en orden Morton; variante con voto de warp | H9d | propuesta |
 | ENV-1 | Entorno | Afinidad de hilos | `OMP_PLACES=cores`, `OMP_PROC_BIND=close`; anotar qué núcleos se usan | H7 | propuesta |
 | ENV-2 | Entorno | Ubicación del repo para compilar en WSL | Clonar en `~/` dentro de WSL; OneDrive + `/mnt/c` es lento y sincroniza binarios | H6 | pendiente |
@@ -69,6 +69,7 @@ GPU: Colab, normalmente T4.
 | 2026-12-09 | Todas | Se pasa a equipo de dos. El contrato común se mueve a SPEC.md (D1–D20); este archivo queda como registro. La numeración anterior (D1–D26) se sustituye según la tabla de equivalencias | Evitar dos numeraciones D# distintas | Esteban |
 | 2026-12-09 | PY-1 | Se propone `shared` frente a `rebuild` y `pickle` | N = 20000, 12 workers: shared 3.02 s, pickle 3.07 s, rebuild 12.4 s por evaluación; rebuild empeora desde 8 workers. Detalle en python_mp/README.md | Esteban |
 | 2026-12-09 | OMP-1, OMP-2 | Versión C/OpenMP: árbol por Morton sin candados; reparto `dynamic` por defecto | Cúmulo N = 50000, 8 hilos, fase force: static 1.22 s (desbalance 1.56), costzones 0.95 s (1.11), dynamic 0.90 s (1.00). Uniforme N = 20000: speedup 4.7 con 8 hilos. Detalle en c/README.md | Esteban |
+| 2026-12-10 | MPI-1, MPI-2, D14 | Versión MPI: Morton cortada por costo (bisección con Allreduce) y árbol esencial local con una caja por grupo de ramas (nivel 3) | Fuerzas idénticas a OpenMP con 1–8 procesos. Uniforme N = 100000, 8 procesos: speedup 3.7, árbol por rank 20 % del completo, 5.3 MB por paso. Cúmulo gaussiano, 8 procesos: desbalance 1.56 (count) frente a 1.09 (cost). Con una sola caja por rank, un rank recibía casi todo el árbol. Detalle en c/mpi/README.md | Esteban |
 
 ### Equivalencias con la numeración anterior
 

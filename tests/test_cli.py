@@ -12,6 +12,8 @@ import unittest
 
 COMMANDS = [
     "tools.gen_uniform",
+    "tools.gen_concentrated",
+    "tools.summarize_timing",
     "tools.direct_sum",
     "tools.compare_forces",
     "tools.theta_sweep",

@@ -54,6 +54,6 @@ python -m unittest -v
 
 ## Entorno
 
-- C y MPI: WSL2 (Ubuntu), gcc con OpenMP, implementación MPI según D16.
+- C y MPI: WSL2 (Ubuntu), gcc con OpenMP y OpenMPI (D14). Instalar con `sudo apt-get install -y build-essential openmpi-bin libopenmpi-dev`.
 - CUDA: Google Colab (GPU T4), tiempos con `cudaEvent`, errores con `compute-sanitizer`.
 - Python: 3.x con numpy.

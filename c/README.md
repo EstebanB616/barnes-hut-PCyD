@@ -1,6 +1,6 @@
 # c/: versiones en C
 
-`c/core/` es el núcleo compartido por la versión OpenMP (y, más adelante, por la de MPI). `c/openmp/` es el programa principal con OpenMP.
+`c/core/` es el núcleo compartido por la versión OpenMP y la de MPI. `c/openmp/` es el programa principal con OpenMP; la versión MPI está documentada en [mpi/README.md](mpi/README.md).
 
 | Archivo | Qué hace |
 |---|---|
