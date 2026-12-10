@@ -1,0 +1,360 @@
+== N=20000 W=1 rep=1
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 29671, medio 29671
+== N=20000 W=2 rep=1
+desbalance (max/medio): fuerza 1.005, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 471.2 KB, max por rank 236.7 KB
+nodos del arbol esencial por rank (media por paso): max 18598, medio 18574
+== N=20000 W=4 rep=1
+desbalance (max/medio): fuerza 1.031, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 1124.3 KB, max por rank 287.9 KB
+nodos del arbol esencial por rank (media por paso): max 12019, medio 11911
+== N=20000 W=8 rep=1
+desbalance (max/medio): fuerza 1.033, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 2055.0 KB, max por rank 269.9 KB
+nodos del arbol esencial por rank (media por paso): max 8299, medio 7824
+== N=20000 W=12 rep=1
+desbalance (max/medio): fuerza 1.170, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 3462.3 KB, max por rank 321.1 KB
+nodos del arbol esencial por rank (media por paso): max 7966, medio 7051
+== N=20000 W=16 rep=1
+desbalance (max/medio): fuerza 1.224, interacciones 1.001
+interacciones por particula = 445.7
+enviado por paso: total 3992.5 KB, max por rank 309.0 KB
+nodos del arbol esencial por rank (media por paso): max 6769, medio 5804
+== N=50000 W=1 rep=1
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 74501, medio 74501
+== N=50000 W=2 rep=1
+desbalance (max/medio): fuerza 1.010, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 897.4 KB, max por rank 453.3 KB
+nodos del arbol esencial por rank (media por paso): max 44511, medio 44404
+== N=50000 W=4 rep=1
+desbalance (max/medio): fuerza 1.012, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 2066.9 KB, max por rank 543.7 KB
+nodos del arbol esencial por rank (media por paso): max 27600, medio 26918
+== N=50000 W=8 rep=1
+desbalance (max/medio): fuerza 1.030, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 3679.8 KB, max por rank 485.0 KB
+nodos del arbol esencial por rank (media por paso): max 18047, medio 16713
+== N=50000 W=12 rep=1
+desbalance (max/medio): fuerza 1.113, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6184.1 KB, max por rank 577.8 KB
+nodos del arbol esencial por rank (media por paso): max 16032, medio 14441
+== N=50000 W=16 rep=1
+desbalance (max/medio): fuerza 1.213, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6862.6 KB, max por rank 549.5 KB
+nodos del arbol esencial por rank (media por paso): max 12784, medio 11520
+== N=100000 W=1 rep=1
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 149072, medio 149072
+== N=100000 W=2 rep=1
+desbalance (max/medio): fuerza 1.008, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 1414.7 KB, max por rank 712.9 KB
+nodos del arbol esencial por rank (media por paso): max 86032, medio 85865
+== N=100000 W=4 rep=1
+desbalance (max/medio): fuerza 1.020, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 3129.7 KB, max por rank 806.8 KB
+nodos del arbol esencial por rank (media por paso): max 50066, medio 49888
+== N=100000 W=8 rep=1
+desbalance (max/medio): fuerza 1.020, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 5341.1 KB, max por rank 726.7 KB
+nodos del arbol esencial por rank (media por paso): max 30280, medio 29461
+== N=100000 W=12 rep=1
+desbalance (max/medio): fuerza 1.080, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 9337.8 KB, max por rank 877.4 KB
+nodos del arbol esencial por rank (media por paso): max 28032, medio 24967
+== N=100000 W=16 rep=1
+desbalance (max/medio): fuerza 1.123, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 10110.0 KB, max por rank 794.5 KB
+nodos del arbol esencial por rank (media por paso): max 21451, medio 19528
+== N=200000 W=1 rep=1
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 294250, medio 294250
+== N=200000 W=2 rep=1
+desbalance (max/medio): fuerza 1.011, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 2225.1 KB, max por rank 1120.8 KB
+nodos del arbol esencial por rank (media por paso): max 165118, medio 164813
+== N=200000 W=4 rep=1
+desbalance (max/medio): fuerza 1.016, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 4809.1 KB, max por rank 1222.0 KB
+nodos del arbol esencial por rank (media por paso): max 93807, medio 92811
+== N=200000 W=8 rep=1
+desbalance (max/medio): fuerza 1.020, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 7982.9 KB, max por rank 1073.5 KB
+nodos del arbol esencial por rank (media por paso): max 53481, medio 52829
+== N=200000 W=12 rep=1
+desbalance (max/medio): fuerza 1.104, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 14248.8 KB, max por rank 1400.2 KB
+nodos del arbol esencial por rank (media por paso): max 48261, medio 43529
+== N=200000 W=16 rep=1
+desbalance (max/medio): fuerza 1.055, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 15053.5 KB, max por rank 1180.2 KB
+nodos del arbol esencial por rank (media por paso): max 36112, medio 33502
+== N=20000 W=1 rep=2
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 29671, medio 29671
+== N=20000 W=2 rep=2
+desbalance (max/medio): fuerza 1.010, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 471.2 KB, max por rank 236.7 KB
+nodos del arbol esencial por rank (media por paso): max 18598, medio 18574
+== N=20000 W=4 rep=2
+desbalance (max/medio): fuerza 1.025, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 1124.3 KB, max por rank 287.9 KB
+nodos del arbol esencial por rank (media por paso): max 12019, medio 11911
+== N=20000 W=8 rep=2
+desbalance (max/medio): fuerza 1.047, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 2055.0 KB, max por rank 269.9 KB
+nodos del arbol esencial por rank (media por paso): max 8299, medio 7824
+== N=20000 W=12 rep=2
+desbalance (max/medio): fuerza 1.139, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 3462.3 KB, max por rank 321.1 KB
+nodos del arbol esencial por rank (media por paso): max 7966, medio 7051
+== N=20000 W=16 rep=2
+desbalance (max/medio): fuerza 1.231, interacciones 1.001
+interacciones por particula = 445.7
+enviado por paso: total 3992.5 KB, max por rank 309.0 KB
+nodos del arbol esencial por rank (media por paso): max 6769, medio 5804
+== N=50000 W=1 rep=2
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 74501, medio 74501
+== N=50000 W=2 rep=2
+desbalance (max/medio): fuerza 1.011, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 897.4 KB, max por rank 453.3 KB
+nodos del arbol esencial por rank (media por paso): max 44511, medio 44404
+== N=50000 W=4 rep=2
+desbalance (max/medio): fuerza 1.008, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 2066.9 KB, max por rank 543.7 KB
+nodos del arbol esencial por rank (media por paso): max 27600, medio 26918
+== N=50000 W=8 rep=2
+desbalance (max/medio): fuerza 1.045, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 3679.8 KB, max por rank 485.0 KB
+nodos del arbol esencial por rank (media por paso): max 18047, medio 16713
+== N=50000 W=12 rep=2
+desbalance (max/medio): fuerza 1.145, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6184.1 KB, max por rank 577.8 KB
+nodos del arbol esencial por rank (media por paso): max 16032, medio 14441
+== N=50000 W=16 rep=2
+desbalance (max/medio): fuerza 1.249, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6862.6 KB, max por rank 549.5 KB
+nodos del arbol esencial por rank (media por paso): max 12784, medio 11520
+== N=100000 W=1 rep=2
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 149072, medio 149072
+== N=100000 W=2 rep=2
+desbalance (max/medio): fuerza 1.007, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 1414.7 KB, max por rank 712.9 KB
+nodos del arbol esencial por rank (media por paso): max 86032, medio 85865
+== N=100000 W=4 rep=2
+desbalance (max/medio): fuerza 1.111, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 3129.7 KB, max por rank 806.8 KB
+nodos del arbol esencial por rank (media por paso): max 50066, medio 49888
+== N=100000 W=8 rep=2
+desbalance (max/medio): fuerza 1.016, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 5341.1 KB, max por rank 726.7 KB
+nodos del arbol esencial por rank (media por paso): max 30280, medio 29461
+== N=100000 W=12 rep=2
+desbalance (max/medio): fuerza 1.069, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 9337.8 KB, max por rank 877.4 KB
+nodos del arbol esencial por rank (media por paso): max 28032, medio 24967
+== N=100000 W=16 rep=2
+desbalance (max/medio): fuerza 1.071, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 10110.0 KB, max por rank 794.5 KB
+nodos del arbol esencial por rank (media por paso): max 21451, medio 19528
+== N=200000 W=1 rep=2
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 294250, medio 294250
+== N=200000 W=2 rep=2
+desbalance (max/medio): fuerza 1.010, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 2225.1 KB, max por rank 1120.8 KB
+nodos del arbol esencial por rank (media por paso): max 165118, medio 164813
+== N=200000 W=4 rep=2
+desbalance (max/medio): fuerza 1.016, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 4809.1 KB, max por rank 1222.0 KB
+nodos del arbol esencial por rank (media por paso): max 93807, medio 92811
+== N=200000 W=8 rep=2
+desbalance (max/medio): fuerza 1.018, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 7982.9 KB, max por rank 1073.5 KB
+nodos del arbol esencial por rank (media por paso): max 53481, medio 52829
+== N=200000 W=12 rep=2
+desbalance (max/medio): fuerza 1.176, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 14248.8 KB, max por rank 1400.2 KB
+nodos del arbol esencial por rank (media por paso): max 48261, medio 43529
+== N=200000 W=16 rep=2
+desbalance (max/medio): fuerza 1.095, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 15053.5 KB, max por rank 1180.2 KB
+nodos del arbol esencial por rank (media por paso): max 36112, medio 33502
+== N=20000 W=1 rep=3
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 29671, medio 29671
+== N=20000 W=2 rep=3
+desbalance (max/medio): fuerza 1.007, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 471.2 KB, max por rank 236.7 KB
+nodos del arbol esencial por rank (media por paso): max 18598, medio 18574
+== N=20000 W=4 rep=3
+desbalance (max/medio): fuerza 1.090, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 1124.3 KB, max por rank 287.9 KB
+nodos del arbol esencial por rank (media por paso): max 12019, medio 11911
+== N=20000 W=8 rep=3
+desbalance (max/medio): fuerza 1.033, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 2055.0 KB, max por rank 269.9 KB
+nodos del arbol esencial por rank (media por paso): max 8299, medio 7824
+== N=20000 W=12 rep=3
+desbalance (max/medio): fuerza 1.184, interacciones 1.000
+interacciones por particula = 445.7
+enviado por paso: total 3462.3 KB, max por rank 321.1 KB
+nodos del arbol esencial por rank (media por paso): max 7966, medio 7051
+== N=20000 W=16 rep=3
+desbalance (max/medio): fuerza 1.318, interacciones 1.001
+interacciones por particula = 445.7
+enviado por paso: total 3992.5 KB, max por rank 309.0 KB
+nodos del arbol esencial por rank (media por paso): max 6769, medio 5804
+== N=50000 W=1 rep=3
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 74501, medio 74501
+== N=50000 W=2 rep=3
+desbalance (max/medio): fuerza 1.011, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 897.4 KB, max por rank 453.3 KB
+nodos del arbol esencial por rank (media por paso): max 44511, medio 44404
+== N=50000 W=4 rep=3
+desbalance (max/medio): fuerza 1.005, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 2066.9 KB, max por rank 543.7 KB
+nodos del arbol esencial por rank (media por paso): max 27600, medio 26918
+== N=50000 W=8 rep=3
+desbalance (max/medio): fuerza 1.024, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 3679.8 KB, max por rank 485.0 KB
+nodos del arbol esencial por rank (media por paso): max 18047, medio 16713
+== N=50000 W=12 rep=3
+desbalance (max/medio): fuerza 1.135, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6184.1 KB, max por rank 577.8 KB
+nodos del arbol esencial por rank (media por paso): max 16032, medio 14441
+== N=50000 W=16 rep=3
+desbalance (max/medio): fuerza 1.082, interacciones 1.000
+interacciones por particula = 541.1
+enviado por paso: total 6862.6 KB, max por rank 549.5 KB
+nodos del arbol esencial por rank (media por paso): max 12784, medio 11520
+== N=100000 W=1 rep=3
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 149072, medio 149072
+== N=100000 W=2 rep=3
+desbalance (max/medio): fuerza 1.007, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 1414.7 KB, max por rank 712.9 KB
+nodos del arbol esencial por rank (media por paso): max 86032, medio 85865
+== N=100000 W=4 rep=3
+desbalance (max/medio): fuerza 1.031, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 3129.7 KB, max por rank 806.8 KB
+nodos del arbol esencial por rank (media por paso): max 50066, medio 49888
+== N=100000 W=8 rep=3
+desbalance (max/medio): fuerza 1.018, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 5341.1 KB, max por rank 726.7 KB
+nodos del arbol esencial por rank (media por paso): max 30280, medio 29461
+== N=100000 W=12 rep=3
+desbalance (max/medio): fuerza 1.098, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 9337.8 KB, max por rank 877.4 KB
+nodos del arbol esencial por rank (media por paso): max 28032, medio 24967
+== N=100000 W=16 rep=3
+desbalance (max/medio): fuerza 1.074, interacciones 1.000
+interacciones por particula = 612.0
+enviado por paso: total 10110.0 KB, max por rank 794.5 KB
+nodos del arbol esencial por rank (media por paso): max 21451, medio 19528
+== N=200000 W=1 rep=3
+desbalance (max/medio): fuerza 1.000, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 0.0 KB, max por rank 0.0 KB
+nodos del arbol esencial por rank (media por paso): max 294250, medio 294250
+== N=200000 W=2 rep=3
+desbalance (max/medio): fuerza 1.009, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 2225.1 KB, max por rank 1120.8 KB
+nodos del arbol esencial por rank (media por paso): max 165118, medio 164813
+== N=200000 W=4 rep=3
+desbalance (max/medio): fuerza 1.021, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 4809.1 KB, max por rank 1222.0 KB
+nodos del arbol esencial por rank (media por paso): max 93807, medio 92811
+== N=200000 W=8 rep=3
+desbalance (max/medio): fuerza 1.082, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 7982.9 KB, max por rank 1073.5 KB
+nodos del arbol esencial por rank (media por paso): max 53481, medio 52829
+== N=200000 W=12 rep=3
+desbalance (max/medio): fuerza 1.105, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 14248.8 KB, max por rank 1400.2 KB
+nodos del arbol esencial por rank (media por paso): max 48261, medio 43529
+== N=200000 W=16 rep=3
+desbalance (max/medio): fuerza 1.061, interacciones 1.000
+interacciones por particula = 680.4
+enviado por paso: total 15053.5 KB, max por rank 1180.2 KB
+nodos del arbol esencial por rank (media por paso): max 36112, medio 33502

@@ -23,7 +23,16 @@ Con el mismo archivo `data/uniform_20000.txt` (MD5 `980E2581920AF9AEF578CB2A95C3
 | MPI (4 procesos, paso 1) | 444.8 |
 | CUDA (Colab T4, promedio de 100 pasos) | 445.7 |
 
-El dato de CUDA sale de `interacciones/s × recorrido / (pasos · N)` en la tabla de `cuda/README.md`. Es un promedio de 100 pasos, no el paso 0, y por eso no es exactamente igual. Las cuatro versiones tienen el mismo árbol y el mismo criterio de apertura (D4, D5), así que hacen el mismo trabajo. Falta comprobar el paso 0 de CUDA (sección 6).
+Con 100 pasos, la media de los pasos medidos coincide en C/OpenMP, MPI y CUDA (batería del 2026-12-10, 8 workers):
+
+| N | C/OpenMP | MPI | CUDA |
+|---|---|---|---|
+| 20 000 | 445.7 | 445.7 | 445.7 |
+| 50 000 | 541.1 | 541.1 | — |
+| 100 000 | 612.0 | 612.0 | — |
+| 200 000 | 680.4 | 680.4 | — |
+
+La cifra sube con los pasos porque las partículas se van agrupando. Hasta el 2026-12-10, C/OpenMP imprimía el último paso en vez de la media (448.1 con N = 20 000 y 687.6 con N = 200 000), y parecía que hacía más trabajo que MPI. Ahora imprime la media de los pasos medidos, como pide `SPEC.md` §8 y como hacen MPI y CUDA. Las cuatro versiones tienen el mismo árbol y el mismo criterio de apertura (D4, D5), así que hacen el mismo trabajo. Falta comprobar el paso 0 de CUDA (sección 6).
 
 ### Qué mide cada versión
 

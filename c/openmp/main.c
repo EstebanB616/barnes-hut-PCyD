@@ -190,6 +190,7 @@ int main(int argc, char **argv)
         e0 = energy_row(energy_file, 0, o.dt, &p, o.eps);
 
     double t_bbox = 0, t_sort = 0, t_build = 0, t_force = 0, t_integrate = 0, sum_imbalance = 0;
+    long long sum_inter = 0;  /* interacciones sumadas en los pasos medidos */
     double max_drift = 0;
     const double half_dt = 0.5 * o.dt;
     double t_start = omp_get_wtime();
@@ -215,6 +216,8 @@ int main(int argc, char **argv)
         t_force += ft.seconds;
         t_integrate += (t1 - t0) + (t3 - t2);
         sum_imbalance += ft.imbalance;
+        for (int i = 0; i < n; i++)      /* fuera de las fases medidas */
+            sum_inter += interactions[i];
 
         if (energy_file && (step % o.energy_every == 0 || step == o.steps)) {
             Energy now = energy_row(energy_file, step, o.dt, &p, o.eps);
@@ -243,13 +246,17 @@ int main(int argc, char **argv)
                 o.machine, n, o.theta, o.eps, o.dt, o.workers, o.rep, phases[k], values[k], o.steps);
     fclose(tf);
 
-    long total_inter = 0;
-    for (int i = 0; i < n; i++)
-        total_inter += interactions[i];
+    /* Media de los pasos medidos, como MPI y CUDA (SPEC.md §8). Sin pasos,
+     * la evaluación inicial. */
+    long long total_inter = sum_inter;
+    if (o.steps == 0)
+        for (int i = 0; i < n; i++)
+            total_inter += interactions[i];
+    double inter_per_particle = (double)total_inter / ((double)n * (o.steps > 0 ? o.steps : 1));
 
     printf("N = %d, theta = %g, steps = %d, dt = %g, eps = %g\n", n, o.theta, o.steps, o.dt, o.eps);
     printf("hilos = %d, schedule = %s, nodos = %d, interacciones por particula = %.1f\n",
-           o.workers, schedule_name(o.schedule), tree.n_nodes, (double)total_inter / n);
+           o.workers, schedule_name(o.schedule), tree.n_nodes, inter_per_particle);
     printf("tiempo por fase (sin la evaluacion inicial): bbox %.3f s, sort %.3f s, build %.3f s, "
            "force %.3f s, integrate %.3f s\n", t_bbox, t_sort, t_build, t_force, t_integrate);
     if (o.steps > 0)

@@ -1,0 +1,21 @@
+fecha: 2026-12-10T16:59:51-05:00
+commit: f5d3609 sin cambios en archivos versionados (el "40" que se registro eran finales de linea CRLF vistos desde WSL; solo faltaban por versionar bench/run_battery.sh y bench/run_battery_py.py)
+maquina: i5-13420H-wsl
+parametros: VERSIONS=omp mpi NS=20000 50000 100000 200000 DIST=uniform WORKERS=1 2 4 8 12 16 REPS=3 STEPS=100
+OMP_PLACES=<sin fijar> OMP_PROC_BIND=<sin fijar>
+kernel: 6.18.58.1-microsoft-standard-WSL2
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+mpicc: Open MPI 5.0.10 (Language: C)
+--- md5 de las entradas
+969bfaf582523ae911584bcc0c3c38b2  uniform_100000.txt
+980e2581920af9aef578cb2a95c35c33  uniform_20000.txt
+740346a5b43f879f8f2a881056e85a8d  uniform_200000.txt
+c671d440a755e09a1c1bc8efbe48badc  uniform_50000.txt
+--- lscpu (WSL)
+CPU(s):                                  12
+Model name:                              13th Gen Intel(R) Core(TM) i5-13420H
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+               total        used        free      shared  buff/cache   available
+Mem:              11           0          10           0           0          10

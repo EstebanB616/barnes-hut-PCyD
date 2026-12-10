@@ -1,0 +1,220 @@
+NOTA (2026-12-10): en esta bateria, 'interacciones por particula' de OpenMP es la del ultimo paso,
+no la media de los 100 pasos. Con la correccion de c/openmp/main.c, la media es 445.7 / 541.1 / 612.0 / 680.4
+para N = 20000 / 50000 / 100000 / 200000, igual que MPI. Los tiempos y el desbalance no cambian.
+
+== N=20000 W=1 rep=1
+hilos = 1, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.000
+== N=20000 W=2 rep=1
+hilos = 2, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.001
+== N=20000 W=4 rep=1
+hilos = 4, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.002
+== N=20000 W=8 rep=1
+hilos = 8, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.011
+== N=20000 W=12 rep=1
+hilos = 12, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.027
+== N=20000 W=16 rep=1
+hilos = 16, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.151
+== N=50000 W=1 rep=1
+hilos = 1, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=2 rep=1
+hilos = 2, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=4 rep=1
+hilos = 4, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.001
+== N=50000 W=8 rep=1
+hilos = 8, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.003
+== N=50000 W=12 rep=1
+hilos = 12, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.012
+== N=50000 W=16 rep=1
+hilos = 16, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.038
+== N=100000 W=1 rep=1
+hilos = 1, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=2 rep=1
+hilos = 2, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=4 rep=1
+hilos = 4, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=8 rep=1
+hilos = 8, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.002
+== N=100000 W=12 rep=1
+hilos = 12, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.005
+== N=100000 W=16 rep=1
+hilos = 16, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.015
+== N=200000 W=1 rep=1
+hilos = 1, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=2 rep=1
+hilos = 2, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=4 rep=1
+hilos = 4, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=8 rep=1
+hilos = 8, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=12 rep=1
+hilos = 12, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.002
+== N=200000 W=16 rep=1
+hilos = 16, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.007
+== N=20000 W=1 rep=2
+hilos = 1, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.000
+== N=20000 W=2 rep=2
+hilos = 2, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.001
+== N=20000 W=4 rep=2
+hilos = 4, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.002
+== N=20000 W=8 rep=2
+hilos = 8, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.010
+== N=20000 W=12 rep=2
+hilos = 12, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.033
+== N=20000 W=16 rep=2
+hilos = 16, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.145
+== N=50000 W=1 rep=2
+hilos = 1, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=2 rep=2
+hilos = 2, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=4 rep=2
+hilos = 4, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.001
+== N=50000 W=8 rep=2
+hilos = 8, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.002
+== N=50000 W=12 rep=2
+hilos = 12, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.012
+== N=50000 W=16 rep=2
+hilos = 16, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.037
+== N=100000 W=1 rep=2
+hilos = 1, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=2 rep=2
+hilos = 2, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=4 rep=2
+hilos = 4, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=8 rep=2
+hilos = 8, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.001
+== N=100000 W=12 rep=2
+hilos = 12, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.005
+== N=100000 W=16 rep=2
+hilos = 16, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.016
+== N=200000 W=1 rep=2
+hilos = 1, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=2 rep=2
+hilos = 2, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=4 rep=2
+hilos = 4, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=8 rep=2
+hilos = 8, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=12 rep=2
+hilos = 12, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.004
+== N=200000 W=16 rep=2
+hilos = 16, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.007
+== N=20000 W=1 rep=3
+hilos = 1, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.000
+== N=20000 W=2 rep=3
+hilos = 2, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.001
+== N=20000 W=4 rep=3
+hilos = 4, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.003
+== N=20000 W=8 rep=3
+hilos = 8, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.009
+== N=20000 W=12 rep=3
+hilos = 12, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.037
+== N=20000 W=16 rep=3
+hilos = 16, schedule = dynamic, nodos = 30064, interacciones por particula = 448.1
+desbalance medio de la fase force (max/medio): 1.143
+== N=50000 W=1 rep=3
+hilos = 1, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=2 rep=3
+hilos = 2, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.000
+== N=50000 W=4 rep=3
+hilos = 4, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.001
+== N=50000 W=8 rep=3
+hilos = 8, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.002
+== N=50000 W=12 rep=3
+hilos = 12, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.011
+== N=50000 W=16 rep=3
+hilos = 16, schedule = dynamic, nodos = 74980, interacciones por particula = 545.3
+desbalance medio de la fase force (max/medio): 1.037
+== N=100000 W=1 rep=3
+hilos = 1, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=2 rep=3
+hilos = 2, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=4 rep=3
+hilos = 4, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.000
+== N=100000 W=8 rep=3
+hilos = 8, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.001
+== N=100000 W=12 rep=3
+hilos = 12, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.009
+== N=100000 W=16 rep=3
+hilos = 16, schedule = dynamic, nodos = 149582, interacciones por particula = 617.5
+desbalance medio de la fase force (max/medio): 1.016
+== N=200000 W=1 rep=3
+hilos = 1, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=2 rep=3
+hilos = 2, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=4 rep=3
+hilos = 4, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=8 rep=3
+hilos = 8, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.000
+== N=200000 W=12 rep=3
+hilos = 12, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.002
+== N=200000 W=16 rep=3
+hilos = 16, schedule = dynamic, nodos = 295381, interacciones por particula = 687.6
+desbalance medio de la fase force (max/medio): 1.006
