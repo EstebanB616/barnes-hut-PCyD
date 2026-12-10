@@ -8,6 +8,9 @@ Salidas (SPEC.md §1), con el prefijo --out:
     <out>_final.txt    estado final (x y z vx vy vz m), orden original
     <out>_energy.csv   step,t,K,U,E,px,py,pz
     <out>_acc.txt      aceleraciones del paso 0, solo con --dump-acc
+    <out>_timing.csv   tiempos por fase (SPEC.md §8), sin la evaluación inicial:
+                       build y force (Barnes-Hut) o solo force (--direct),
+                       integrate y total. --machine y --rep van al CSV.
 
 Uso:
     python -m python_mp.sim_serial --input data/uniform_1000.txt --out out/bh_1000
@@ -16,9 +19,12 @@ Uso:
 
 import argparse
 import os
+import time
 
 from python_mp.bh_serial import accelerations as bh_accelerations
 from python_mp.leapfrog import relative_energy_drift, run_leapfrog, write_energy_csv
+from python_mp.octree import build_octree
+from python_mp.timing import write_timing_csv
 from tools.direct_sum import accelerations as direct_accelerations
 from tools.particles_io import read_particles, write_particles, write_vectors
 
@@ -29,6 +35,31 @@ def make_accel(mass, eps, theta, direct=False):
         return lambda pos: direct_accelerations(pos, mass, eps)
     # Barnes–Hut reconstruye el árbol en cada llamada, es decir, en cada paso.
     return lambda pos: bh_accelerations(pos, mass, eps, theta)[0]
+
+
+class TimedBarnesHut:
+    """Igual que make_accel(direct=False), pero separa la construcción del recorrido.
+
+    Acumula los segundos de cada fase a partir de la segunda llamada: la
+    primera es la evaluación inicial, que no se mide (D3).
+    """
+
+    def __init__(self, mass, eps, theta):
+        self.mass, self.eps, self.theta = mass, eps, theta
+        self.calls = 0
+        self.seconds = {"build": 0.0, "force": 0.0}
+
+    def __call__(self, pos):
+        t0 = time.perf_counter()
+        tree = build_octree(pos, self.mass)
+        t1 = time.perf_counter()
+        acc = bh_accelerations(pos, self.mass, self.eps, self.theta, tree=tree)[0]
+        t2 = time.perf_counter()
+        self.calls += 1
+        if self.calls > 1:
+            self.seconds["build"] += t1 - t0
+            self.seconds["force"] += t2 - t1
+        return acc
 
 
 def main():
@@ -45,10 +76,15 @@ def main():
     parser.add_argument("--out", default="out/run", help="prefijo de las salidas (por defecto out/run)")
     parser.add_argument("--direct", action="store_true",
                         help="usar la suma directa en lugar de Barnes-Hut (referencia)")
+    parser.add_argument("--machine", default="local", help="nombre de la maquina para el CSV de tiempos")
+    parser.add_argument("--rep", type=int, default=0, help="numero de repeticion para el CSV de tiempos")
     args = parser.parse_args()
 
     pos, vel, mass = read_particles(args.input)
-    accel = make_accel(mass, args.eps, args.theta, direct=args.direct)
+    if args.direct:
+        accel = make_accel(mass, args.eps, args.theta, direct=True)
+    else:
+        accel = TimedBarnesHut(mass, args.eps, args.theta)
     result = run_leapfrog(pos, vel, mass, accel, args.dt, args.steps, args.eps, args.energy_every)
 
     out_dir = os.path.dirname(args.out)
@@ -59,6 +95,13 @@ def main():
         write_energy_csv(f"{args.out}_energy.csv", result.energy)
     if args.dump_acc:
         write_vectors(f"{args.out}_acc.txt", result.acc0)
+    if args.direct:
+        phases = {"force": result.seconds_force}
+    else:
+        phases = dict(accel.seconds)
+    phases["integrate"] = result.seconds_integrate
+    write_timing_csv(f"{args.out}_timing.csv", "python_serial", "direct" if args.direct else "bh",
+                     args.machine, len(mass), args.theta, args.eps, args.dt, 1, args.rep, args.steps, phases)
 
     method = "directa" if args.direct else f"Barnes-Hut theta={args.theta}"
     print(f"N = {len(mass)}, {method}, steps = {args.steps}, dt = {args.dt}, eps = {args.eps}")

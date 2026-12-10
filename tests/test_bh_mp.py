@@ -146,5 +146,62 @@ class TestSimulacionParalela(unittest.TestCase):
         np.testing.assert_array_equal(final_pos, expected.pos)
 
 
+
+def read_timing(path):
+    """Filas del CSV de tiempos como dicts, comprobando la cabecera común."""
+    import csv
+    with open(path, newline="", encoding="utf-8") as f:
+        header = f.readline().strip()
+        rows = list(csv.DictReader(f, fieldnames=header.split(",")))
+    return header, rows
+
+
+class TestCsvDeTiempos(unittest.TestCase):
+    """SPEC.md §8: mismo CSV que C, MPI y CUDA."""
+
+    HEADER = "version,variant,machine,N,theta,eps,dt,workers,rep,phase,seconds_total,steps"
+
+    def run_module(self, module, *extra):
+        pos, vel, mass = generate_uniform(60)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        inp = os.path.join(tmp.name, "in.txt")
+        write_particles(inp, pos, vel, mass)
+        prefix = os.path.join(tmp.name, "run")
+        result = subprocess.run(
+            [sys.executable, "-m", module, "--input", inp, "--steps", "4", "--energy-every", "0",
+             "--machine", "prueba", "--rep", "2", "--out", prefix, *extra],
+            cwd=REPO_ROOT, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        return read_timing(prefix + "_timing.csv")
+
+    def check_rows(self, rows, version, variant, workers, phases):
+        self.assertEqual([r["phase"] for r in rows], phases + ["total"])
+        for r in rows:
+            self.assertEqual((r["version"], r["variant"], r["machine"]), (version, variant, "prueba"))
+            self.assertEqual((r["N"], r["theta"], r["eps"], r["dt"]), ("60", "0.5", "0.01", "0.001"))
+            self.assertEqual((r["workers"], r["rep"], r["steps"]), (str(workers), "2", "4"))
+            self.assertGreaterEqual(float(r["seconds_total"]), 0.0)
+        seconds = [float(r["seconds_total"]) for r in rows]
+        self.assertAlmostEqual(sum(seconds[:-1]), seconds[-1], delta=1e-5)
+
+    def test_sim_mp(self):
+        for strategy in ("shared", "rebuild"):
+            with self.subTest(strategy=strategy):
+                header, rows = self.run_module("python_mp.sim_mp", "--workers", "2", "--strategy", strategy)
+                self.assertEqual(header, self.HEADER)
+                self.check_rows(rows, "python_mp", strategy, 2, ["build", "comm", "force", "integrate"])
+
+    def test_sim_serial(self):
+        header, rows = self.run_module("python_mp.sim_serial")
+        self.assertEqual(header, self.HEADER)
+        self.check_rows(rows, "python_serial", "bh", 1, ["build", "force", "integrate"])
+
+    def test_sim_serial_directa(self):
+        _, rows = self.run_module("python_mp.sim_serial", "--direct")
+        self.check_rows(rows, "python_serial", "direct", 1, ["force", "integrate"])
+
+
 if __name__ == "__main__":
     unittest.main()

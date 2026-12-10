@@ -206,6 +206,8 @@ class ParallelForces:
         w_build    construcción o apertura del árbol en el worker más lento
         w_force    recorrido en el worker más lento
         w_total    w_build + w_force del worker más lento
+        w_slow_build, w_slow_force
+                   w_build y w_force de ese mismo worker (suman w_total)
         imbalance  w_force máximo / medio entre workers (1 = perfecto)
     """
 
@@ -272,7 +274,10 @@ class ParallelForces:
         timing["w_build"] = max(w_build)
         timing["w_force"] = max(w_force)
         # Worker más lento en total: build y force máximos pueden ser de workers distintos.
-        timing["w_total"] = max(b + f for b, f in zip(w_build, w_force))
+        slowest = max(range(len(results)), key=lambda k: w_build[k] + w_force[k])
+        timing["w_total"] = w_build[slowest] + w_force[slowest]
+        timing["w_slow_build"] = w_build[slowest]
+        timing["w_slow_force"] = w_force[slowest]
         timing["imbalance"] = max(w_force) / (sum(w_force) / len(w_force)) if sum(w_force) > 0 else 1.0
         self.last_timing = timing
 

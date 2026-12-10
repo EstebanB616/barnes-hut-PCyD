@@ -78,7 +78,19 @@ La misma simulación con la suma directa, como referencia (`--direct` no está e
 py -m python_mp.sim_serial --input data/uniform_1000.txt --direct --out out/direct_1000
 ```
 
-Salidas: `out/bh_1000_final.txt`, `out/bh_1000_energy.csv` (`step,t,K,U,E,px,py,pz`) y, con `--dump-acc`, `out/bh_1000_acc.txt`. La carpeta `out/` no se versiona.
+Salidas: `out/bh_1000_final.txt`, `out/bh_1000_energy.csv` (`step,t,K,U,E,px,py,pz`), `out/bh_1000_timing.csv` (formato común de `SPEC.md` §8) y, con `--dump-acc`, `out/bh_1000_acc.txt`. La carpeta `out/` no se versiona.
+
+El CSV de tiempos no incluye la evaluación inicial (D3) ni la energía. `--machine` y `--rep` solo se escriben en ese CSV.
+
+| Fase | `sim_serial` | `sim_mp` |
+|---|---|---|
+| `build` | construcción del árbol | árbol en el padre + apertura (o construcción, con `rebuild`) en el worker más lento |
+| `comm` | — | el resto de la evaluación: memoria compartida, envío y recogida del `Pool`, espera |
+| `force` | recorrido | recorrido del worker más lento |
+| `integrate` | kicks y drift | kicks y drift |
+| `total` | suma | suma (= pared de las fuerzas + integración) |
+
+Con `--direct`, `sim_serial` solo escribe `force` e `integrate`. Ver `bench/PROTOCOLO.md`.
 
 Para comparar fuerzas con la suma directa, ver [tools/README.md](../tools/README.md) (`compare_forces` y `theta_sweep`).
 
