@@ -1,0 +1,35 @@
+# bench/throughput.sh, 2026-12-10, i5-13420H, WSL2, commit c369c81.
+# Segundos de cada copia (media y máximo entre las k copias). N=20000: 50 pasos; N=200000: 10 pasos.
+# Ronda A (orden creciente)
+N=20000 k=1 media_max 3.336 3.336
+N=20000 k=2 media_max 3.801 3.804
+N=20000 k=4 media_max 4.492 4.558
+N=20000 k=8 media_max 6.273 6.367
+N=20000 k=12 media_max 8.117 8.786
+N=200000 k=1 media_max 9.913 9.913
+N=200000 k=2 media_max 10.945 10.964
+N=200000 k=4 media_max 14.385 14.518
+N=200000 k=8 media_max 20.935 21.104
+N=200000 k=12 media_max 28.031 29.647
+# Ronda B (orden creciente)
+N=20000 k=1 media_max 3.186 3.186
+N=20000 k=2 media_max 3.581 3.583
+N=20000 k=4 media_max 4.422 4.462
+N=20000 k=8 media_max 6.247 6.424
+N=20000 k=12 media_max 8.260 9.345
+N=200000 k=1 media_max 9.996 9.996
+N=200000 k=2 media_max 11.240 11.240
+N=200000 k=4 media_max 14.179 15.174
+N=200000 k=8 media_max 21.276 21.569
+N=200000 k=12 media_max 28.944 31.457
+# Ronda en orden decreciente (12 primero), para ver el efecto del calentamiento
+N=20000 k=12 media_max 10.090 11.171
+N=20000 k=8 media_max 10.868 11.645
+N=20000 k=4 media_max 9.996 10.216
+N=20000 k=2 media_max 4.368 4.378
+N=20000 k=1 media_max 3.835 3.835
+N=200000 k=12 media_max 43.183 44.415
+N=200000 k=8 media_max 33.458 34.899
+N=200000 k=4 media_max 25.279 26.403
+N=200000 k=2 media_max 12.991 13.015
+N=200000 k=1 media_max 10.079 10.079

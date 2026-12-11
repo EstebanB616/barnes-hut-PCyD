@@ -1,0 +1,6 @@
+# Archivos intermedios de pdflatex
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

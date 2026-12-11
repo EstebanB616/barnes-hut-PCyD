@@ -1,0 +1,287 @@
+% Informe del proyecto final de PCyD: Barnes–Hut en cuatro versiones.
+% Compilar desde report/:  pdflatex main.tex  (dos veces, por las referencias).
+% Las figuras se generan con:  py report/make_figures.py  (desde la raíz del repo).
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{2pt}
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2cm}Simulación de N cuerpos con Barnes–Hut en cuatro versiones paralelas}
+\author{Esteban Bustos \and Juan David Valencia}
+\date{\small Programación Concurrente y Distribuida — repositorio \code{EstebanB616/barnes-hut-PCyD}\\
+10 de diciembre de 2026\vspace{-0.4cm}}
+
+\begin{document}
+\maketitle
+
+\section{Problema y contrato común}
+
+Las cuatro versiones (Python con \code{multiprocessing}, C con OpenMP, MPI y CUDA) resuelven el mismo
+problema con el mismo contrato, fijado en \code{SPEC.md}; cada desviación se registra en \code{DECISIONS.md}.
+$G=1$, suavizado de Plummer $\mathbf a_i=\sum_j m_j\,\mathbf r_{ij}/(r_{ij}^2+\varepsilon^2)^{3/2}$ con
+$\varepsilon=0.01$, $\mathrm{d}t=10^{-3}$, $\theta=0.5$ y 100 pasos de leapfrog KDK
+(\emph{kick}–\emph{drift}–nuevo árbol–\emph{kick}). El octree es el mismo en todas: cubo raíz centrado en la
+caja envolvente, hojas de una partícula y como máximo 21 niveles (las partículas repetidas comparten la
+hoja más profunda). Una celda se acepta como monopolo si $s<\theta d$, con $s$ su lado y $d$ la distancia al
+centro de masa; la celda que contiene a la propia partícula se abre siempre. Todas las versiones guardan las
+partículas en arreglos planos (estructura de arreglos) y leen el mismo formato de 7 columnas.
+
+Las entradas las genera \code{tools/gen\_uniform.py}: distribuciones uniformes en el cubo unitario con
+$v=0$, $m=1/N$ y semilla $N$; el MD5 de cada archivo queda anotado con los resultados. Con los mismos datos,
+las versiones hacen exactamente el mismo trabajo: 445.7 interacciones por partícula y paso con $N=20\,000$
+en C, MPI y CUDA, y 680.4 con $N=200\,000$ en C y MPI (media de los 100 pasos).
+
+\section{Diseño de cada versión}
+
+\paragraph{Python (\code{python\_mp/}).} Un \code{Pool} persistente (arranque \code{spawn}) reparte las
+partículas en trozos contiguos con el mismo costo, medido como interacciones de la evaluación anterior
+(\emph{costzones}). Cada worker ejecuta el mismo recorrido que la versión serial, así que el resultado es
+idéntico bit a bit. Para el árbol se midieron tres estrategias (Tabla~\ref{tab:py}): \code{shared} (el
+padre lo construye y copia sus arreglos planos a \code{shared\_memory}), \code{rebuild} (cada worker lo
+reconstruye desde las posiciones compartidas) y \code{pickle} (se envía con cada tarea). Se eligió
+\code{shared}: es la más rápida o empata con 8 y 12 workers, copia el árbol una sola vez por paso
+($\approx1$~ms) y su memoria no crece con el número de procesos. \code{rebuild} empeora desde 8 workers
+porque las construcciones simultáneas compiten por núcleos y memoria, y \code{pickle} serializa el árbol
+para cada worker (unos 30~MB por worker y paso con $N=200\,000$). El costo de \code{shared} es que la
+construcción queda en serie en el padre.
+
+\begin{table}[h]
+\centering\small
+\caption{Speedup de una evaluación de fuerzas con cada estrategia de Python, $N=20\,000$
+(\code{bench\_strategies}, otra sesión; solo se comparan las estrategias entre sí).}\label{tab:py}
+\begin{tabular}{lccc}
+\toprule
+Workers & \code{shared} & \code{rebuild} & \code{pickle} \\
+\midrule
+4 & 3.19 & 3.30 & 2.79 \\
+8 & 4.37 & 2.77 & 4.16 \\
+12 & 4.69 & 1.19 & 4.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{C con OpenMP (\code{c/core/}, \code{c/openmp/}).} El árbol se construye en paralelo y sin
+candados a partir del orden de Morton: (1)~cubo raíz con una reducción \code{min/max} y clave de Morton de
+63 bits por partícula; (2)~\emph{merge sort} con tareas, desempatando por índice para que el orden no
+dependa de los hilos; (3)~una pasada con tareas cuenta los nodos para reservar la memoria exacta antes de
+escribir; (4)~la misma recursión construye el árbol. Las partículas de cada celda forman un rango contiguo
+y los hijos se encuentran con búsquedas binarias. Cada campo de cada nodo tiene un único escritor: el padre
+reserva el bloque de sus hijos con \code{atomic capture}, y la masa y el centro de masa se suman después de
+\code{taskwait}. Se descartó la inserción con candados por la contención en los niveles altos (justo con
+datos concentrados) y porque el árbol dependería del orden de inserción. El recorrido usa
+\code{schedule(dynamic,64)} sobre el orden de Morton: bloques de partículas vecinas, que aprovechan la caché
+y se reparten solos aunque los núcleos tengan distinta velocidad. Con un cúmulo gaussiano y 8 hilos, el
+desbalance de la fase de fuerzas (máximo/medio) es 1.56 con reparto estático, 1.11 con \emph{costzones} y
+1.00 con \code{dynamic}. El resultado es idéntico byte a byte con cualquier número de hilos.
+
+\paragraph{MPI (\code{c/mpi/}).} Reutiliza el núcleo de C. En cada paso se reparte la curva de Morton por
+costo: cada corte se busca por bisección sobre el valor de la clave (64 \code{MPI\_Allreduce} de $P-1$
+sumas enteras), así nadie ordena todas las claves, y las partículas migran con \code{MPI\_Alltoallv}. Nadie
+guarda el árbol completo. Cada proceso construye el árbol de sus partículas dentro del cubo global e
+identifica sus \emph{ramas}: las celdas maximales cuyas partículas son todas suyas. Con las ramas de todos se
+arma el árbol superior. Para cada destino, cada proceso envía solo lo que ese destino necesita: si una celda
+se acepta para cualquier punto de las cajas envolventes del destino, solo su masa y centro de masa; si no, se
+abre, y de las hojas se envían las partículas. La prueba usa la distancia mínima a las cajas, así que es
+exacta: las fuerzas son idénticas byte a byte a las de OpenMP. Con $N=100\,000$ y 8 procesos, el árbol que
+recorre cada proceso es el 20~\% del completo y se envían 0.7~MB por proceso y paso, frente a 9~MB por
+proceso para replicar el árbol. Solo se usan colectivas, llamadas por todos los procesos en el mismo orden
+(también los que no tienen partículas), y los tamaños de cada \code{Alltoallv} se intercambian antes; los
+errores de lectura se difunden con \code{MPI\_Bcast} antes de cualquier otra comunicación.
+
+\paragraph{CUDA (\code{cuda/}).} Las partículas viven en la GPU toda la simulación. En cada paso:
+caja envolvente con una reducción de Thrust; claves de Morton y \code{sort\_by\_key} (radix sort), con
+las partículas guardadas en orden de Morton entre pasos; árbol aplanado en preorden construido en paralelo
+sin candados (el número de niveles comunes entre claves vecinas, calculado con \code{\_\_clzll}, dice qué
+nodos empiezan en cada posición; un conteo, un \code{exclusive\_scan} y una escritura); masas y centros de
+masa con sumas prefijas; recorrido sin recursión ni pila, porque en preorden abrir una celda es ir a $k+1$ y
+aceptarla es saltar a \code{skip[k]}. En la estrategia \code{warp}, los 32 hilos avanzan juntos por el
+preorden: entra en el nodo $k$ quien lo necesita, y el warp baja si alguno lo abre (\code{\_\_any\_sync}) o
+salta si no. Todos leen el mismo nodo a la vez y no hay divergencia en el control, pero cada partícula hace
+exactamente sus interacciones, así que el resultado es idéntico al de la estrategia \code{thread} (un hilo
+por partícula, sin coordinación). El recorrido es en \code{float} con suma de Kahan; lo demás, en double.
+
+\section{Verificación de correctitud}
+
+Cada versión se compara con la suma directa $O(N^2)$ y con el Barnes–Hut serial de Python con el mismo
+$\theta$ (Tabla~\ref{tab:ok}); el error es $|\mathbf a-\mathbf a_\text{ref}|/|\mathbf a_\text{ref}|$ por
+partícula. Las 89 pruebas de \code{tests/} pasan (las 8 de CUDA se ejecutan en Colab).
+
+\begin{table}[h]
+\centering\small
+\caption{Verificación: error relativo máximo; en T6, $\max_t|E-E_0|/|E_0|$ en 100 pasos.}\label{tab:ok}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{4.6cm}cccc}
+\toprule
+Prueba & Python & OpenMP & MPI & CUDA (T4) \\
+\midrule
+T3: $\theta=0$ frente a la directa & $4.5\times10^{-14}$ & $<10^{-10}$ & $<10^{-10}$ & $1.9\times10^{-6}$ \\
+T5: frente a Python, $N=2000$ & referencia & $<10^{-10}$ & $<10^{-10}$ & $3.1\times10^{-6}$ \\
+T6: energía, $N=5000$ & $4.8\times10^{-6}$ & $4.8\times10^{-6}$ & $4.8\times10^{-6}$ & $4.8\times10^{-6}$ \\
+T6: energía, $N=20\,000$ & $6.5\times10^{-6}$ & $6.5\times10^{-6}$ & $6.5\times10^{-6}$ & $6.5\times10^{-6}$ \\
+T7: con 1–8 workers & bit a bit & bit a bit & bit a bit & bit a bit$^{*}$ \\
+T8: concentrada y duplicadas & pasa & pasa & pasa & $4.0\times10^{-7}$ \\
+Memoria y carreras & — & ASan+UBSan & ASan+UBSan & sanitizer: 0 errores \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^{*}$ En CUDA: entre estrategias, tamaños de bloque y asignaciones. CUDA usa
+\code{compute-sanitizer} (memcheck, racecheck, initcheck y synccheck, 16 ejecuciones).}
+\end{table}
+
+El error de la aproximación con $\theta=0.5$ (T4, $N=5000$) es de $3.1\times10^{-3}$ en la mediana,
+$1.6\times10^{-2}$ en el percentil 99 y $7.9\times10^{-2}$ en el máximo; con $\theta=0.3$ baja a
+$7.3\times10^{-4}$, $3.8\times10^{-3}$ y $1.5\times10^{-2}$, con 2.8 veces más interacciones. Python y
+CUDA dan las mismas cifras. \pend{Decisión D11: el umbral propuesto en \code{SPEC.md} era p99 $<10^{-2}$
+con $\theta=0.5$; lo medido es $1.6\times10^{-2}$. Fijar el umbral (p.\,ej. p99 $<2\times10^{-2}$, propio
+de un monopolo) o usar $\theta=0.3$.}
+
+\section{Mediciones}
+
+\paragraph{Protocolo (\code{bench/PROTOCOLO.md}).} Portátil con Intel Core i5-13420H: 4 núcleos P con
+\emph{hyperthreading} y 4 núcleos E, es decir, 8 físicos y 12 lógicos; conectado a la corriente. C y MPI
+corren en WSL2 (gcc 15.2, \code{-O3 -march=native}, Open MPI 5.0) y Python en Windows (Python 3.14,
+numpy 2.5). Se mide solo el bucle de pasos, sin la evaluación inicial, la energía ni la E/S, y se reporta la
+mediana de 3 repeticiones. Cada repetición recorre todos los casos (todas las $N$, todos los workers y las
+dos versiones de C), para que el calentamiento del portátil afecte a todos por igual. MPI pone una barrera
+antes de cada fase y suma el máximo entre procesos; OpenMP tiene la barrera implícita al final de cada fase;
+los dos totales son comparables. Python usa 10 pasos en lugar de 100 por su costo (4.7~s por paso con
+$N=20\,000$ y un worker, unas 70 veces más que C) y por eso solo se compara su tiempo por paso. CUDA corre
+en una Tesla T4 de Colab y se compara con la CPU solo como tiempo por paso, nunca como speedup. El speedup
+de cada versión es respecto a la misma versión con un worker. Los datos están en \code{bench/results/} y
+las figuras se generan con \code{report/make\_figures.py}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figs/escalado.pdf}
+\caption{Speedup frente al número de procesos o hilos. Líneas verticales: 4 núcleos P, 8 núcleos físicos
+y 12 lógicos (Python corre en Windows, que ve los 12; C y MPI, en WSL2). Con 1 worker: Python 4.7~s/paso
+($N=20$k) y 15.2~s/paso ($N=50$k); OpenMP 67 y 961~ms/paso; MPI 64 y 904~ms/paso ($N=20$k y $200$k).}
+\label{fig:escalado}
+\end{figure}
+
+La Figura~\ref{fig:escalado} muestra el escalado. Con 8 workers, OpenMP llega a 3.3–3.8, MPI a 3.7 y
+Python a 2.9–3.1; con 12 y 16 casi no se gana nada más (MPI con $N=200\,000$: 3.69 con 8, 4.06 con 16).
+La Figura~\ref{fig:fases} desglosa el tiempo por fase. En C y MPI, el recorrido es el 89–95~\% del paso
+con cualquier número de workers; la construcción y el ordenamiento juntos, el 5–8~\%; la comunicación de
+MPI, el 1~\% con 1 proceso y el 4~\% con 8.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figs/fases.pdf}
+\caption{Tiempo por paso y por fase. Izquierda: OpenMP y MPI con $N=200\,000$. Derecha: CUDA en una
+Tesla T4 (\code{cudaEvent}, mediana de 3 corridas de 100 pasos); el ordenamiento incluye la caja
+envolvente y la construcción incluye los centros de masa.}
+\label{fig:fases}
+\end{figure}
+
+\paragraph{GPU.} Un paso tarda 1.31~ms con $N=20\,000$ y 8.73~ms con $N=200\,000$, de 50 a 110 veces menos
+que un núcleo de la CPU. El recorrido crece del 74 al 83~\% del paso con $N$, porque el ordenamiento y la
+construcción son casi lineales y el recorrido es $O(N\log N)$. Su rendimiento sube de $9.2\times10^9$ a
+$1.9\times10^{10}$ interacciones/s, porque con $N=20\,000$ hay pocos warps para llenar los 40 SM. La
+Tabla~\ref{tab:cuda} compara el reparto del recorrido (5 rondas alternadas de 100 pasos; el rango entre
+rondas es $<4$~\%). Todas las cifras de CUDA son de la sesión guardada en el notebook.
+
+\begin{table}[h]
+\centering\small
+\caption{Recorrido en CUDA, $N=100\,000$, 100 pasos (mediana de 5 rondas).}\label{tab:cuda}
+\begin{tabular}{lccrr}
+\toprule
+Estrategia & Bloque & Partícula de cada hilo & Recorrido (s) & Frente a \code{thread} \\
+\midrule
+\code{warp} & 128 & orden de Morton & 0.366 & 1.50 \\
+\code{warp} & 256 & orden de Morton & 0.375 & 1.46 \\
+\code{warp} & 32 & orden de Morton & 0.501 & 1.10 \\
+\code{thread} & 128 & orden de Morton & 0.549 & 1.00 \\
+\code{thread} & 128 & orden del archivo & 1.208 & 0.45 \\
+\code{warp} & 128 & orden del archivo & 2.686 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con partículas vecinas en cada warp, \code{warp} es 1.5 veces más rápido que \code{thread}: los 32 hilos
+necesitan casi los mismos nodos, que se leen una vez y sin divergencia. Sin orden de Morton se invierte:
+\code{warp} es 7.3 veces más lento, porque recorre la unión de los árboles de 32 partículas dispersas, y
+\code{thread} 2.2 veces, porque pierde la coherencia de memoria. Con bloques de 32 hilos hay pocos warps por
+SM para ocultar la latencia de memoria.
+
+\section{Por qué las curvas se aplanan}
+
+\paragraph{No es la fracción secuencial ni el desbalance en C y MPI.} Con OpenMP y $N=200\,000$, lo que
+no es recorrido es el 5~\% con un hilo y el 8~\% con ocho, y el desbalance de la fase de fuerzas es
+1.000–1.007 (MPI: 1.02 con 8 procesos). Si el 5~\% fuera secuencial, Amdahl permitiría un speedup de 5.9
+con 8 hilos, y se mide 3.3. La métrica de Karp–Flatt,
+$e=(1/S-1/p)/(1-1/p)$, da $e\approx0.15$–$0.20$ ya con 2 workers y casi constante hasta 16: el trabajo
+paralelo se hace más lento, no queda un resto en serie.
+
+\paragraph{Cada núcleo va más lento cuando los demás trabajan.} Para separarlo del algoritmo se lanzaron
+$k$ copias independientes de OpenMP con un hilo cada una, sin comunicación entre ellas
+(\code{bench/throughput.sh}, dos rondas). La Tabla~\ref{tab:tp} muestra cuánto tarda cada copia frente a
+una sola, y el speedup máximo que permite el hardware, $k/\text{ralentización}$.
+
+\begin{table}[h]
+\centering\small
+\caption{Copias independientes de 1 hilo a la vez frente al speedup medido.}\label{tab:tp}
+\begin{tabular}{ccccccc}
+\toprule
+& \multicolumn{2}{c}{Ralentización de cada copia} & \multicolumn{2}{c}{Speedup máximo ($k/$ralent.)} &
+\multicolumn{2}{c}{Medido, $N=200\,000$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$k$ & $N=20\,000$ & $N=200\,000$ & $N=20\,000$ & $N=200\,000$ & OpenMP & MPI \\
+\midrule
+2 & 1.13 & 1.11 & 1.77 & 1.80 & 1.68 & 1.74 \\
+4 & 1.37 & 1.44 & 2.93 & 2.79 & 2.49 & 2.58 \\
+8 & 1.92 & 2.12 & 4.17 & 3.77 & 3.29 & 3.69 \\
+12 & 2.51 & 2.86 & 4.78 & 4.19 & 3.70 & 3.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+MPI queda a un 2–3~\% del máximo con 2 y 8 procesos (7–10~\% con 4 y 12), y OpenMP a un 7–13~\%: casi todo el
+aplanamiento lo explica el hardware. Tres efectos se suman:
+\begin{itemize}
+\item \textbf{Frecuencia.} Con un núcleo activo, el turbo sube más; con varios, el límite de potencia del
+portátil reparte menos frecuencia por núcleo. Por eso hay pérdida desde $k=2$. El estado térmico importa:
+corriendo primero 12 copias, la ronda con 4 copias tardó 2.2 veces más que en orden creciente; de ahí las
+repeticiones alternadas.
+\item \textbf{Núcleos físicos frente a virtuales.} Más allá de 4 workers entran los núcleos E, más lentos, y
+más allá de 8 dos hilos comparten un núcleo físico (\emph{hyperthreading}): comparten unidades de cálculo y
+caché, así que ganan poco. Por encima de 12 (WSL2 ve 12 lógicos) los workers se turnan los núcleos: 16
+workers no aportan y la variación entre repeticiones sube hasta un 27~\%. Python, que corre en Windows y ve
+los 12 lógicos, también se estanca entre 12 y 16 (3.67 y 3.60 con $N=50\,000$).
+\item \textbf{Memoria.} Con $N=200\,000$ la ralentización con 8 copias es 2.12 frente a 1.92 con
+$N=20\,000$: el árbol y las partículas ya no caben en la caché L3 compartida (12~MB) y los núcleos compiten
+por el ancho de banda. Por la misma razón OpenMP escala algo peor con $N$ grande (3.81 con $N=20$k, 3.29
+con 200k), mientras que en MPI cada proceso recorre un árbol esencial menor y propio.
+\end{itemize}
+
+\paragraph{Python sí tiene una fracción secuencial.} La construcción del árbol en el padre no baja con
+los workers (0.8~s por paso con $N=50\,000$): es el 5~\% del paso con un worker y el 17~\% con ocho. Sumada
+al hardware, deja a Python en 3.1 con 8 workers, frente a 3.5 de su fase de fuerzas sola. Ese es el precio
+de \code{shared}: \code{rebuild} paraleliza la construcción pero empeora antes por la competencia por
+memoria.
+
+\paragraph{Lo que se predice.} Pasar de 4 a 8 workers da como mucho $\times1.4$ en esta máquina, no
+$\times2$, y pasar de 8 a 16 casi nada. En una máquina con 8 núcleos iguales y sin límite de potencia, el
+mismo código debería acercarse más a lo lineal, porque el reparto ya está balanceado y la comunicación de
+MPI es menos del 5~\%.
+
+\section{Historial y reparto del trabajo}
+
+El repositorio tiene \pend{N} commits en \code{main} (\code{git log}). Esteban Bustos escribió la
+especificación, las herramientas de referencia, la versión Python con multiprocessing, la versión MPI, el
+protocolo y las baterías de medición. Juan David Valencia escribió el integrador leapfrog y la simulación
+serial, la versión C con OpenMP y la versión CUDA con su notebook. Las decisiones de diseño y sus
+alternativas descartadas están en \code{DECISIONS.md}. \pend{Completar con el reparto acordado (D20).}
+
+\end{document}

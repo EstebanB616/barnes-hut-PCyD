@@ -101,42 +101,42 @@ El programa imprime además las interacciones por segundo (`SPEC.md` §8).
 
 ## Resultados (Colab, Tesla T4, CUDA 13.0)
 
-Medidos el 2026-12-10, en la sesión guardada en `barnes_hut_cuda.ipynb` (commit `5cdbdea`). Distribución uniforme, θ = 0.5, ε = 0.01, `warp`, bloque 128, 100 pasos, mediana de 3 repeticiones. Los tiempos están en segundos:
+Medidos el 2026-12-10, en la sesión guardada en `barnes_hut_cuda.ipynb` (commit `d6473a1`). Distribución uniforme, θ = 0.5, ε = 0.01, `warp`, bloque 128, 100 pasos, mediana de 3 repeticiones. Los tiempos están en segundos:
 
 | N | ordenamiento | construcción | recorrido | integración | total | ms/paso | interacciones/s |
 |---|---|---|---|---|---|---|---|
-| 20 000 | 0.0237 | 0.0167 | 0.0967 | 0.0022 | 0.139 | 1.39 | 9.2e9 |
-| 50 000 | 0.0406 | 0.0193 | 0.193 | 0.0034 | 0.257 | 2.57 | 1.4e10 |
-| 100 000 | 0.0513 | 0.0301 | 0.375 | 0.0084 | 0.465 | 4.65 | 1.6e10 |
-| 200 000 | 0.0822 | 0.0536 | 0.759 | 0.0169 | 0.917 | 9.17 | 1.8e10 |
+| 20 000 | 0.0192 | 0.0132 | 0.0965 | 0.0017 | 0.131 | 1.31 | 9.2e9 |
+| 50 000 | 0.0407 | 0.0192 | 0.188 | 0.0035 | 0.251 | 2.51 | 1.4e10 |
+| 100 000 | 0.0507 | 0.0298 | 0.362 | 0.0084 | 0.451 | 4.51 | 1.7e10 |
+| 200 000 | 0.0788 | 0.0517 | 0.727 | 0.0169 | 0.873 | 8.73 | 1.9e10 |
 
-- El recorrido es el 70–83 % del total. El ordenamiento y la construcción juntos son el 15–29 %.
-- Entre las tres sesiones del 2026-12-10, el total con N = 200 000 fue 0.877, 0.838 y 0.917 s. La GPU de Colab varía en torno a ±5 % de una sesión a otra, así que diferencias menores que eso no significan nada.
+- El recorrido es el 74–83 % del total. El ordenamiento y la construcción juntos son el 15–25 %.
+- Entre las cuatro sesiones del 2026-12-10, el total con N = 200 000 fue 0.877, 0.838, 0.917 y 0.873 s. La GPU de Colab varía en torno a ±5 % de una sesión a otra, así que diferencias menores que eso no significan nada.
 
 **Estrategias** (N = 100 000, recorrido en 100 pasos, mediana de 5 rondas alternadas, misma sesión):
 
 | Estrategia | Bloque | Asignación | Recorrido (s) | Mín – máx | ms/paso | Frente a `thread` |
 |---|---|---|---|---|---|---|
-| warp | 128 | morton | 0.386 | 0.378 – 0.391 | 3.86 | 1.50× |
-| warp | 256 | morton | 0.389 | 0.386 – 0.396 | 3.89 | 1.49× |
-| warp | 32 | morton | 0.525 | 0.515 – 0.532 | 5.25 | 1.11× |
-| thread | 128 | morton | 0.581 | 0.561 – 0.586 | 5.81 | 1.00× |
-| thread | 128 | input | 1.275 | 1.25 – 1.28 | 12.75 | 0.46× |
-| warp | 128 | input | 2.805 | 2.77 – 2.83 | 28.05 | 0.21× |
+| warp | 128 | morton | 0.366 | 0.365 – 0.373 | 3.66 | 1.50× |
+| warp | 256 | morton | 0.375 | 0.371 – 0.378 | 3.75 | 1.46× |
+| warp | 32 | morton | 0.501 | 0.498 – 0.508 | 5.01 | 1.10× |
+| thread | 128 | morton | 0.549 | 0.541 – 0.558 | 5.49 | 1.00× |
+| thread | 128 | input | 1.208 | 1.17 – 1.22 | 12.08 | 0.45× |
+| warp | 128 | input | 2.686 | 2.66 – 2.72 | 26.86 | 0.20× |
 
 - **`warp` es 1.5 veces más rápido que `thread`** cuando el warp tiene partículas vecinas (orden de Morton). Las 32 partículas necesitan casi los mismos nodos, así que el warp los lee una vez y avanza sin divergir.
 - **Sin orden de Morton** (`input`), la relación se invierte. `warp` es 7.3 veces más lento que con `morton`, porque recorre la unión de los árboles de 32 partículas dispersas. `thread` es 2.2 veces más lento: pierde la coherencia de memoria, pero no recorre nodos de más. Es el ejemplo para la demo de por qué se ordena.
 - **Bloque de 32:** un bloque de 32 hilos es un solo warp, y el número de bloques residentes por SM tiene límite, así que hay pocos warps para ocultar la latencia de memoria. Con 128 y 256 da lo mismo.
-- **Variación:** el rango entre la ronda más rápida y la más lenta es < 4 % en todas las configuraciones. Antes se medía con una sola corrida de 20 pasos, y dos sesiones dieron `warp` 1.5 veces más rápido en una e igual a `thread` en la otra. Por eso se cambió el método.
+- **Variación:** el rango entre la ronda más rápida y la más lenta es < 4 % en todas las configuraciones, y la sesión anterior (commit `5cdbdea`) dio las mismas proporciones (1.50×, 7.3 y 2.2 veces). Antes se medía con una sola corrida de 20 pasos, y dos sesiones dieron `warp` 1.5 veces más rápido en una e igual a `thread` en la otra. Por eso se cambió el método.
 
 **θ** (error frente a la suma directa con N = 5000; recorrido con N = 100 000, 100 pasos, mediana de 3):
 
 | θ | Error mediano | p99 | Máximo | Recorrido (s) | Interacciones/s |
 |---|---|---|---|---|---|
-| 0.3 | 7.3e-4 | 3.8e-3 | 0.015 | 1.053 | 2.0e10 |
-| 0.5 | 3.1e-3 | 1.6e-2 | 0.079 | 0.381 | 1.6e10 |
-| 0.7 | 8.0e-3 | 4.0e-2 | 0.132 | 0.174 | 1.5e10 |
-| 1.0 | 2.3e-2 | 0.125 | 0.88 | 0.095 | 1.1e10 |
+| 0.3 | 7.3e-4 | 3.8e-3 | 0.015 | 1.036 | 2.0e10 |
+| 0.5 | 3.1e-3 | 1.6e-2 | 0.079 | 0.373 | 1.6e10 |
+| 0.7 | 8.0e-3 | 4.0e-2 | 0.132 | 0.173 | 1.5e10 |
+| 1.0 | 2.3e-2 | 0.125 | 0.88 | 0.094 | 1.1e10 |
 
 Pasar de θ = 0.5 a 0.3 hace el recorrido 2.8 veces más lento y baja el error mediano 4 veces.
 
@@ -144,6 +144,7 @@ Es el error de la aproximación, no el del float: frente al Barnes–Hut de Pyth
 
 **Correctitud:**
 - T5 (N = 2000), T3 (θ = 0, N = 500) y T8 (concentrada con 50 duplicadas): error máximo entre 3.2e-7 y 3.1e-6, por debajo de 1e-5.
+- T6 (energía, 100 pasos): max |E − E₀| / |E₀| = 4.8e-6 con N = 5000 y 6.5e-6 con N = 20 000, por debajo de 1e-3 y prácticamente igual que en las versiones de CPU.
 - Las 8 pruebas de `tests/test_cuda.py` pasan.
 - Todas las combinaciones de estrategia, bloque y asignación dan el mismo archivo.
 
