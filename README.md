@@ -19,6 +19,7 @@ tests/        Casos pequeños y scripts de verificación
 bench/        Scripts de escalado; bench/results/ guarda los CSV resumidos
 data/         Distribuciones generadas (no se versionan)
 report/       Informe (máx. 6 páginas)
+DEMO.md       Guía de la demostración: comandos, diagnóstico y modificaciones ensayadas
 ```
 
 ## Formato de entrada

@@ -6,7 +6,9 @@ Herramientas en Python + numpy que comparten las cuatro versiones: generan las e
 |---|---|
 | `particles_io.py` | Lee y escribe archivos de partículas y de vectores por partícula |
 | `gen_uniform.py` | Genera la distribución uniforme del enunciado, con semilla fija |
-| `gen_concentrated.py` | Distribución concentrada (SPEC §7): 95 % de las partículas en un cubo de volumen 1e-3; para medir el desbalance |
+| `gen_concentrated.py` | Distribución concentrada (SPEC §7): 95 % de las partículas en un cubo de volumen 1e-3; para medir el desbalance. `--center` lo saca del centro |
+| `gen_plummer.py` | Esfera de Plummer en equilibrio y, con `--collision`, dos esferas en colisión (SPEC §7) |
+| `inspect_particles.py` | Describe un archivo antes de simularlo: caja, concentración, repetidas y un dt sugerido (`DEMO.md`) |
 | `summarize_timing.py` | Resume un CSV de tiempos (SPEC §8): mediana por fase, speedup y eficiencia |
 | `direct_sum.py` | Suma directa O(N²) en float64: aceleraciones, potencial y energía |
 | `compare_forces.py` | Error relativo por partícula frente a una referencia (mediana, p99, máximo) |

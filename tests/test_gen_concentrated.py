@@ -22,6 +22,14 @@ class TestGenConcentrated(unittest.TestCase):
         np.testing.assert_array_equal(vel, 0.0)
         self.assertAlmostEqual(mass.sum(), 1.0, places=12)
 
+    def test_centro(self):
+        pos, _, _ = generate_concentrated(2000, center=(0.8, 0.8, 0.8))
+        inside = np.all(np.abs(pos - 0.8) <= 0.05, axis=1)
+        self.assertGreaterEqual(inside.sum(), 1900)
+        # Mismo resultado que antes con el centro por defecto
+        np.testing.assert_array_equal(generate_concentrated(500)[0],
+                                      generate_concentrated(500, center=(0.5, 0.5, 0.5))[0])
+
     def test_parametros_invalidos(self):
         with self.assertRaises(ValueError):
             generate_concentrated(0)
