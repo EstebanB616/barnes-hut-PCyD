@@ -2,8 +2,6 @@
 
 Para el día de la demo: sin internet (salvo Colab) y sin asistentes. Todo lo de aquí funciona sin conexión en el portátil de Esteban. Las líneas citadas son las del commit en que se escribió esta guía; si el código cambia, buscar por el nombre de la función.
 
-Para la sustentación (encontrar un deadlock o una condición de carrera en papel), ver [SUSTENTACION.md](SUSTENTACION.md).
-
 ## 1. Antes del día
 
 - [ ] `htop` en WSL: `wsl -d Ubuntu -- sudo apt-get install -y htop` (necesita internet y la contraseña).
