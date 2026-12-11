@@ -1,0 +1,215 @@
+% Diapositivas de la sustentación. Compilar desde report/:  pdflatex diapositivas.tex  (dos veces).
+% Usa las mismas figuras del informe (report/figs/, generadas con make_figures.py).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{amsmath}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{azul}{RGB}{31,73,125}
+\definecolor{gris}{RGB}{90,90,90}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{gris}{\scriptsize\insertframenumber/\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\dato}[1]{\textcolor{azul}{\textbf{#1}}}
+
+\title{Simulación de N cuerpos con Barnes–Hut\\en cuatro versiones paralelas}
+\author{Esteban Bustos \and Juan David Valencia}
+\institute{Programación Concurrente y Distribuida}
+\date{Python \textperiodcentered{} OpenMP \textperiodcentered{} MPI \textperiodcentered{} CUDA}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Problema y contrato común}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{itemize}
+\item Suma directa: $O(N^2)$ por paso. Barnes–Hut agrupa lo lejano en un \dato{octree}: $O(N\log N)$.
+\item Una celda de lado $s$ a distancia $d$ cuenta como una partícula si \dato{$s<\theta d$}; la celda propia se abre siempre.
+\item Leapfrog KDK: \emph{kick}, \emph{drift}, nuevo árbol, \emph{kick}.
+\item Orden de Morton: cada celda del árbol es un \dato{tramo contiguo} de las partículas ordenadas. Las cuatro versiones lo usan.
+\end{itemize}
+\column{0.38\textwidth}
+\begin{block}{Mismo contrato (\code{SPEC.md})}
+\small
+$\theta=0.5$, $\varepsilon=0.01$, $\mathrm{d}t=10^{-3}$\\
+100 pasos, $N$ de 20\,000 a 200\,000\\
+hojas de 1 partícula, 21 niveles\\[4pt]
+Mismo trabajo en todas:\\
+\dato{445.7} interacciones por partícula ($N=20\,000$)
+\end{block}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Diseño de cada versión}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{1.4cm}L{2.9cm}L{5.7cm}L{3.2cm}@{}}
+\toprule
+Versión & Lo difícil & Cómo lo resolvimos & Dato \\
+\midrule
+Python & Compartir el árbol entre procesos & El padre lo construye y lo deja en \code{shared\_memory}; se midieron también \code{rebuild} y \code{pickle} & Speedup 4.7 con 12 workers (\code{rebuild}: 1.2) \\
+OpenMP & Árbol paralelo y balance & Árbol desde el orden de Morton, sin candados; \code{schedule(dynamic,64)} & Desbalance 1.56 (static) $\to$ \dato{1.00} \\
+MPI & Partir el espacio sin replicar el árbol & Morton cortada por costo (bisección con \code{Allreduce}); árbol esencial local según las cajas del destino & 20\,\% del árbol y 0.7 MB por paso; fuerzas = OpenMP \\
+CUDA & Árbol plano, sin recursión, poca divergencia & Preorden con \code{skip}, sin pila; el warp avanza junto con \code{\_\_any\_sync} & \code{warp} \dato{1.5$\times$} más rápido que \code{thread} \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Correctitud}
+\small
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Prueba & Criterio & Resultado \\
+\midrule
+T3: $\theta=0$ frente a la suma directa & $<10^{-10}$ & $4.5\times10^{-14}$ (CUDA, float: $1.9\times10^{-6}$) \\
+T4: error con $\theta=0.5$ & p99 $<2\times10^{-2}$ & p99 $1.6\times10^{-2}$, igual en las cuatro \\
+T5: entre versiones & $<10^{-10}$ & OpenMP y MPI, byte a byte \\
+T6: energía en 100 pasos & $<10^{-3}$ & $4.8\times10^{-6}$ y $6.5\times10^{-6}$ (las cuatro) \\
+T7: con 1–8 workers & igual & bit a bit \\
+T9: \code{compute-sanitizer} & 0 errores & 0 errores \\
+\bottomrule
+\end{tabular}
+\vspace{8pt}
+\begin{itemize}
+\item 98 pruebas automáticas. El error de T4 viene del monopolo, no del código.
+\item Con la colisión la energía deriva por $\theta$: con $\theta=0$, dt a la mitad divide el error por 4 (segundo orden).
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Escalado (speedup frente a 1 worker)}
+\centering
+\includegraphics[width=0.97\textwidth]{figs/escalado.pdf}\\[2pt]
+\small Con 8 workers: OpenMP \dato{3.3–3.8}, MPI \dato{3.7}, Python \dato{2.9–3.1}. De 12 a 16 no se gana nada.\\
+Máquina: i5-13420H, 4 núcleos P con hyperthreading + 4 E = 8 físicos, 12 lógicos.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Por qué se aplana: la máquina, no el código}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\small
+\begin{itemize}
+\item Desbalance 1.00; lo que no es recorrido, 5\,\%. Amdahl daría 5.9 con 8; se mide 3.3.
+\item Karp–Flatt $e\approx0.15$–$0.20$ \dato{constante desde $p=2$}: el trabajo paralelo se hace más lento.
+\item $k$ copias \dato{independientes} de 1 hilo ya se frenan:
+\end{itemize}
+\vspace{2pt}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$k$ & Freno & Máximo & OpenMP & MPI \\
+\midrule
+2 & 1.11 & 1.80 & 1.68 & 1.74 \\
+4 & 1.44 & 2.79 & 2.49 & 2.58 \\
+8 & 2.12 & 3.77 & 3.29 & 3.69 \\
+12 & 2.86 & 4.19 & 3.70 & 3.78 \\
+\bottomrule
+\end{tabular}\\[1pt]
+{\scriptsize $N=200\,000$; máximo $=k/$freno.}
+\column{0.49\textwidth}
+\small
+\begin{block}{Tres efectos}
+\begin{itemize}
+\item \textbf{Frecuencia}: con más núcleos activos baja el turbo (límite de potencia).
+\item \textbf{Físicos vs virtuales}: después de 4 entran los núcleos E; después de 8, hyperthreading; después de 12, se turnan.
+\item \textbf{Memoria}: con 200\,000 no cabe en la L3 (12 MB); 8 copias se frenan 2.12 frente a 1.92 con 20\,000.
+\end{itemize}
+\end{block}
+MPI queda a \dato{2–3\,\%} del máximo. Python además tiene una parte en serie: la construcción del árbol (5\,\% $\to$ 17\,\%).
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{GPU: Tesla T4 de Colab}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\small
+Tiempo por paso (\code{cudaEvent}):\\[2pt]
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$N$ & ms/paso & Recorrido & Interacc./s \\
+\midrule
+20\,000 & 1.31 & 74\,\% & $9.2\times10^{9}$ \\
+200\,000 & 8.73 & 83\,\% & $1.9\times10^{10}$ \\
+\bottomrule
+\end{tabular}\\[6pt]
+De 50 a 110 veces menos que un núcleo de la CPU.\\[4pt]
+Con $N$ pequeño hay pocos warps para los 40 SM.
+\column{0.44\textwidth}
+\small
+Recorrido, $N=100\,000$, 100 pasos:\\[2pt]
+\begin{tabular}{@{}llr@{}}
+\toprule
+Estrategia & Orden & s \\
+\midrule
+\code{warp} & Morton & \dato{0.366} \\
+\code{thread} & Morton & 0.549 \\
+\code{thread} & archivo & 1.208 \\
+\code{warp} & archivo & 2.686 \\
+\bottomrule
+\end{tabular}\\[4pt]
+\code{warp} sin Morton: 7.3 veces más lento (recorre la unión de 32 árboles).
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Distribuciones adversas}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\small
+$N=100\,000$, 8 workers:\\[2pt]
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Distribución & Interacc. & OpenMP & MPI \\
+ & por part. & static $\to$ dynamic & por paso \\
+\midrule
+Uniforme & 446 & 1.11 $\to$ 1.00 & 5.2 MB \\
+Concentrada & 983 & 1.10 $\to$ 1.00 & 5.9 MB \\
+Plummer & 1144 & 1.09 $\to$ 1.00 & 17.9 MB \\
+Colisión & 1059 & 1.14 $\to$ 1.00 & 11.7 MB \\
+\bottomrule
+\end{tabular}\\[1pt]
+{\scriptsize Interacciones con $N=20\,000$.}
+\column{0.38\textwidth}
+\small
+\begin{itemize}
+\item Repartimos \dato{partículas} en orden de Morton, no \dato{regiones}.
+\item Cúmulo en una esquina y MPI por regiones iguales: un proceso con 95\,606 partículas, \dato{desbalance 7.9}.
+\item El mismo caso con reparto por costo: 1.07.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Conclusiones}
+\begin{itemize}
+\item Las cuatro versiones hacen el mismo trabajo y dan las mismas fuerzas; la energía se conserva.
+\item El reparto está balanceado (1.00–1.02) y MPI comunica menos del 5\,\%: el límite es el hardware del portátil.
+\item \textbf{Predicción}: de 4 a 8 workers, como mucho \dato{$\times1.4$}; de 8 a 16, casi nada. En una máquina con 8 núcleos iguales y sin límite de potencia, el mismo código se acercaría más a lo lineal.
+\item En GPU, lo que más importa es que el warp tenga partículas vecinas: el orden de Morton vale un factor 7.
+\end{itemize}
+\vfill
+\centering\small\textcolor{gris}{Repositorio: \code{EstebanB616/barnes-hut-PCyD}}
+\end{frame}
+
+\end{document}

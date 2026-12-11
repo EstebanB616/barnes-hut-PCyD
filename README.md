@@ -18,9 +18,11 @@ cuda/         Versión CUDA y notebook de Colab
 tests/        Casos pequeños y scripts de verificación
 bench/        Scripts de escalado; bench/results/ guarda los CSV resumidos
 data/         Distribuciones generadas (no se versionan)
-report/       Informe (máx. 6 páginas)
+report/       Informe (máx. 6 páginas) y diapositivas de la sustentación
 DEMO.md       Guía de la demostración: comandos, diagnóstico y modificaciones ensayadas
 SUSTENTACION.md  Práctica de la sustentación: deadlocks y condiciones de carrera en MPI y CUDA
+GUION.md      Guion de estudio: diseño, números, predicciones y preguntas probables
+COMANDOS.md   Todos los comandos: compilar, generar datos, correr, verificar y medir
 ```
 
 ## Formato de entrada
