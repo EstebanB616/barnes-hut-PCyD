@@ -20,6 +20,7 @@ bench/        Scripts de escalado; bench/results/ guarda los CSV resumidos
 data/         Distribuciones generadas (no se versionan)
 report/       Informe (máx. 6 páginas)
 DEMO.md       Guía de la demostración: comandos, diagnóstico y modificaciones ensayadas
+SUSTENTACION.md  Práctica de la sustentación: deadlocks y condiciones de carrera en MPI y CUDA
 ```
 
 ## Formato de entrada
