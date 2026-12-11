@@ -48,7 +48,7 @@ Monitoreo: `htop` en otra terminal de WSL (C, MPI) o el Administrador de tareas,
 | OpenMP (WSL) | `./bin/bh_omp --input data/demo.txt --workers 8 --energy-every 10 --out out/demo_omp` | ~0.15–0.3 s/paso |
 | MPI (WSL) | `mpirun --oversubscribe -np 8 ./bin/bh_mpi --input data/demo.txt --energy-every 10 --out out/demo_mpi` | ~0.12–0.25 s/paso |
 | Python (Windows) | `py -m python_mp.sim_mp --input data/demo.txt --workers 12 --steps 3 --energy-every 0 --out out/demo_py` | ~10–20 s/paso: **usar pocos pasos** (D13) |
-| CUDA (Colab) | Notebook, sección 9: `DEMO_FILE = "data/demo.txt"` | ~5 ms/paso |
+| CUDA (Colab) | Notebook, sección 9: `DEMO_FILE = "data/demo.txt"` | 4.4 ms/paso uniforme; 7.7 ms/paso con la colisión |
 
 - La energía es O(N²): con N ≥ 100 000 usar `--energy-every 20` o más, o `0` si solo se mide tiempo.
 - Python con N = 200 000 y 12 workers tarda 22 s por paso (100 pasos = 36 min). Para la energía en Python, usar N ≤ 20 000.
@@ -92,6 +92,24 @@ Energía con las distribuciones adversas (N = 20 000, t = 0.1, OpenMP):
 | Colisión, θ = 0.5 | 3.5e-2 | 3.9e-2 | 4.0e-2 |
 | Colisión, θ = 0 | 1.5e-2 | 3.7e-3 | 9.4e-4 |
 | Concentrada (colapso frío), θ = 0.5 | 8.1e-2 | 2.2e-3 | 1.8e-2 |
+
+CUDA con la colisión (`data/collision_100000.txt`, N = 100 000, θ = 0.5, 100 pasos, Tesla T4; sección 9 de la sesión guardada en el commit `d87ec62`), frente a la uniforme de la misma sesión:
+
+| | Uniforme | Colisión |
+|---|---|---|
+| Interacciones por partícula | 612 | 1398 |
+| ms por paso | 4.4 | 7.7 |
+| Recorrido / paso | 77 % | 86 % |
+| Interacciones por segundo | 1.79e10 | 2.11e10 |
+| `warp` frente a `thread` | 1.47× | 1.99× |
+| Orden del archivo: `thread` / `warp` frente a `thread` con Morton | 0.46 / 0.20 | 0.71 / 0.43 |
+| `max \|E - E0\| / \|E0\|` | 6.5e-6 (N = 20 000) | 3.5e-2 |
+
+- El paso tarda 1.7 veces más con 2.3 veces más interacciones: cada warp tiene más trabajo útil por nodo leído, así que la GPU rinde más (2.11e10 interacciones/s).
+- `warp` gana más que con la uniforme porque, en un cúmulo denso, las 32 partículas vecinas de un warp abren casi los mismos nodos.
+- Sin orden de Morton se pierde menos que con la uniforme: el archivo trae primero un cúmulo y luego el otro, y cada cúmulo es pequeño, así que 32 partículas seguidas del archivo ya están relativamente cerca.
+- La deriva de energía es la misma que en OpenMP con N = 20 000 (3.5e-2): viene de θ, no de la GPU (sección 4).
+- La comparación de estrategias de la sección 9 es una sola corrida de 20 pasos; las cifras de la uniforme son la mediana de 5 rondas de 100 pasos.
 
 ## 5. Modificaciones en vivo
 
@@ -167,4 +185,5 @@ Con el cúmulo de la esquina, OpenMP `static` da desbalance 1.16 y `dynamic` 1.0
 - **MPI frente a OpenMP:** parecidos; MPI escala un poco mejor con N grande porque cada proceso recorre un árbol propio más pequeño (mejor caché), aunque comunica 1–6 % del tiempo.
 - **θ de 0.5 a 0.3:** el recorrido 2.8 veces más lento y el error 4 veces menor.
 - **Con datos concentrados:** más interacciones por partícula (983 frente a 446), árbol más profundo; el reparto por costo o `dynamic` mantiene el balance; MPI envía más.
-- **CUDA sin orden de Morton:** `warp` 7 veces más lento; `thread` 2.2 veces.
+- **CUDA sin orden de Morton:** `warp` 7 veces más lento; `thread` 2.2 veces (con la colisión, 4.6 y 1.4 veces, porque el archivo ya agrupa cada cúmulo).
+- **CUDA con la colisión:** 1.7 veces más lento por paso que la uniforme con 2.3 veces más interacciones; `warp` sobre `thread` sube de 1.5× a 2×.

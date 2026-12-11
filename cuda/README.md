@@ -111,7 +111,7 @@ Medidos el 2026-12-10, en la sesión guardada en `barnes_hut_cuda.ipynb` (commit
 | 200 000 | 0.0788 | 0.0517 | 0.727 | 0.0169 | 0.873 | 8.73 | 1.9e10 |
 
 - El recorrido es el 74–83 % del total. El ordenamiento y la construcción juntos son el 15–25 %.
-- Entre las cuatro sesiones del 2026-12-10, el total con N = 200 000 fue 0.877, 0.838, 0.917 y 0.873 s. La GPU de Colab varía en torno a ±5 % de una sesión a otra, así que diferencias menores que eso no significan nada.
+- Entre las cinco sesiones del 2026-12-10, el total con N = 200 000 fue 0.877, 0.838, 0.917, 0.873 y 0.838 s (la última, commit `d87ec62`). La GPU de Colab varía en torno a ±5 % de una sesión a otra, así que diferencias menores que eso no significan nada.
 
 **Estrategias** (N = 100 000, recorrido en 100 pasos, mediana de 5 rondas alternadas, misma sesión):
 
