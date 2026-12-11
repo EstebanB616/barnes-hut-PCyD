@@ -40,18 +40,18 @@ python -m unittest -v
 | Hito | Contenido | Verificación | Estado |
 |---|---|---|---|
 | H0 | Esqueleto, `.gitignore`, `DECISIONS.md` | Estructura creada | ✅ |
-| H1 | Generadores + lector/escritor | Forma N×7, Σm = 1, misma semilla → mismo hash | ⬜ |
-| H2 | Suma directa O(N²) + energía | Dos cuerpos analítico, Σ m·a ≈ 0 | ⬜ |
-| H3 | Barnes–Hut serial en Python | θ = 0 ≡ directa; tabla de error vs θ | ⬜ |
-| H4 | Leapfrog + bucle | \|ΔE/E₀\| < tolerancia | ⬜ |
-| H5 | Python multiprocessing (estrategias A y B) | Fuerzas = H3; tiempos que justifiquen la elección | ⬜ |
-| H6 | Núcleo C serial | Fuerzas vs directa | ⬜ |
-| H7 | OpenMP: árbol paralelo + balanceo | Fuerzas; escalado 1–16 hilos | ⬜ |
-| H8a | MPI: partición Morton por costo | Fuerzas (árbol aún replicado) | ⬜ |
-| H8b | MPI: árbol esencial local | Fuerzas; bytes enviados por rank | ⬜ |
-| H9a–e | CUDA: directa → Morton/sort → árbol plano → recorrido → tiempos por fase + compute-sanitizer | Fuerzas en cada sub-hito | ⬜ |
-| H10 | Benchmarks + distribuciones adversariales | CSV y gráficas | ⬜ |
-| H11 | Informe + ensayo de modificaciones en vivo | Cambios en < 10 min | ⬜ |
+| H1 | Generadores + lector/escritor | Forma N×7, Σm = 1, misma semilla → mismo hash | ✅ |
+| H2 | Suma directa O(N²) + energía | Dos cuerpos analítico, Σ m·a ≈ 0 | ✅ |
+| H3 | Barnes–Hut serial en Python | θ = 0 ≡ directa; tabla de error vs θ | ✅ |
+| H4 | Leapfrog + bucle | \|ΔE/E₀\| < tolerancia | ✅ |
+| H5 | Python multiprocessing (estrategias A y B) | Fuerzas = H3; tiempos que justifiquen la elección | ✅ |
+| H6 | Núcleo C serial | Fuerzas vs directa | ✅ |
+| H7 | OpenMP: árbol paralelo + balanceo | Fuerzas; escalado 1–16 hilos | ✅ |
+| H8a | MPI: partición Morton por costo | Fuerzas (árbol aún replicado) | ✅ |
+| H8b | MPI: árbol esencial local | Fuerzas; bytes enviados por rank | ✅ |
+| H9a–e | CUDA: directa → Morton/sort → árbol plano → recorrido → tiempos por fase + compute-sanitizer | Fuerzas en cada sub-hito | ✅ |
+| H10 | Benchmarks + distribuciones adversariales | CSV y gráficas | ✅ |
+| H11 | Informe + ensayo de modificaciones en vivo | Cambios en < 10 min | ✅ |
 
 ## Entorno
 

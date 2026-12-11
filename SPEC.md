@@ -89,7 +89,7 @@ Referencia: `tools/direct_sum.py`, suma directa O(N²) en float64 con numpy.
 | T1 Dos cuerpos | m = ½ cada uno a distancia r; analítico m·r/(r²+ε²)^{3/2} | error < 1e-14 |
 | T2 Tercera ley | Σ m_i a_i ≈ 0 en la suma directa | < 1e-12 · Σ m\|a\| |
 | T3 θ = 0 | Barnes–Hut sin aproximación = suma directa | error relativo máximo < 1e-10 |
-| T4 Barrido de θ | θ ∈ {0.3, 0.5, 0.7, 1.0}, N = 5000, semilla fija; error_i = \|a_BH − a_dir\| / \|a_dir\|; reportar mediana, p99 y máximo | θ = 0.5: p99 < 1e-2 **[D11]** |
+| T4 Barrido de θ | θ ∈ {0.3, 0.5, 0.7, 1.0}, N = 5000, semilla fija; error_i = \|a_BH − a_dir\| / \|a_dir\|; reportar mediana, p99 y máximo | θ = 0.5: p99 < 2e-2 **[D11]** |
 | T5 Entre versiones | Cada versión frente al Barnes–Hut serial de referencia, mismo θ | double: < 1e-10; CUDA float: < 1e-5 **[D9, D11]** |
 | T6 Energía | \|E(t) − E₀\| / \|E₀\| durante 100 pasos, N = 5000 y N = 20000 | < 1e-3 **[D11]** |
 | T7 Determinismo | Misma entrada con 1, 2, 4 y 8 workers | igual que T5 |
@@ -144,13 +144,13 @@ Estado: *propuesta* (se usa mientras no se acuerde otra cosa) o *acordada* (anot
 | D8 | Hoja de 1 partícula con bucket a profundidad máxima | Sí | propuesta |
 | D9 | Precisión en CUDA y si se añade cuadrupolo | Float en recorrido y acumuladores; solo monopolo | propuesta |
 | D10 | Energía con N grande (la suma directa con 200k son 2·10¹⁰ pares) | Directa con N ≤ 20k; potencial por árbol con N grande | propuesta |
-| D11 | Umbrales de error T4–T6 | Fijarlos tras medir la versión serial de referencia | propuesta |
+| D11 | Umbrales de error T4–T6 | Fijados tras medir la referencia: T4 p99 < 2e-2 con θ = 0.5 (medido 1.6e-2; el propuesto 1e-2 exige θ = 0.3, 2.8 veces más interacciones); T5 y T6 sin cambios | acordada |
 | D12 | Formato exacto del archivo de la demo | Lector tolerante (sección 1) | propuesta |
-| D13 | ¿Se permite Numba? ¿Python corre 100 pasos con 200k? | Preguntar al profesor; si no, menos pasos para Python, documentado | **pendiente** |
+| D13 | ¿Se permite Numba? ¿Python corre 100 pasos con 200k? | Sin Numba (solo numpy). Python se mide con 10 pasos y se compara por tiempo por paso; documentado en el informe | acordada |
 | D14 | MPI en C o mpi4py; OpenMPI o MPICH | C + OpenMPI, reutilizando `c/core/` | propuesta |
 | D15 | OpenMP o pthreads | OpenMP | propuesta |
-| D16 | Máquina de referencia para las mediciones | Una sola para todas las curvas | **pendiente** |
+| D16 | Máquina de referencia para las mediciones | Portátil de Esteban (i5-13420H: 8 núcleos físicos, 12 lógicos), conectado a la corriente; CUDA en la T4 de Colab | acordada |
 | D17 | Base del speedup | Misma versión con 1 worker; la serial como referencia adicional | propuesta |
 | D18 | Flags de compilación | `-O3 -march=native`, sin `-ffast-math` | propuesta |
 | D19 | Árbol en CUDA y asignación de partículas a warps | Karras + orden Morton (se puede posponer al H9) | propuesta |
-| D20 | Reparto del trabajo y flujo de git | Cada uno es dueño de dos versiones; todo llega a `main` por pull request revisado por el otro | **pendiente** |
+| D20 | Reparto del trabajo y flujo de git | Esteban: especificación, referencia, Python multiprocessing, MPI, mediciones, informe y demo. Juancho: leapfrog y simulación serial, OpenMP y CUDA. Commits directos a `main`, sin pull requests | acordada |

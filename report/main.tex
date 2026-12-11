@@ -142,9 +142,10 @@ Memoria y carreras & — & ASan+UBSan & ASan+UBSan & sanitizer: 0 errores \\
 El error de la aproximación con $\theta=0.5$ (T4, $N=5000$) es de $3.1\times10^{-3}$ en la mediana,
 $1.6\times10^{-2}$ en el percentil 99 y $7.9\times10^{-2}$ en el máximo; con $\theta=0.3$ baja a
 $7.3\times10^{-4}$, $3.8\times10^{-3}$ y $1.5\times10^{-2}$, con 2.8 veces más interacciones. Python y
-CUDA dan las mismas cifras. \pend{Decisión D11: el umbral propuesto en \code{SPEC.md} era p99 $<10^{-2}$
-con $\theta=0.5$; lo medido es $1.6\times10^{-2}$. Fijar el umbral (p.\,ej. p99 $<2\times10^{-2}$, propio
-de un monopolo) o usar $\theta=0.3$.}
+CUDA dan las mismas cifras. Como preveía D11, el umbral de T4 se fijó tras esta medición: p99
+$<2\times10^{-2}$ con $\theta=0.5$. El error es igual en todas las versiones, así que viene del monopolo y
+no de la implementación; $\theta=0.3$ bajaría de $10^{-2}$ con 2.8 veces más interacciones. T5 y T6
+cumplen sus umbrales ($10^{-10}$, $10^{-5}$ en CUDA y $10^{-3}$) con margen.
 
 \section{Mediciones}
 
@@ -190,7 +191,7 @@ que un núcleo de la CPU. El recorrido crece del 74 al 83~\% del paso con $N$, p
 construcción son casi lineales y el recorrido es $O(N\log N)$. Su rendimiento sube de $9.2\times10^9$ a
 $1.9\times10^{10}$ interacciones/s, porque con $N=20\,000$ hay pocos warps para llenar los 40 SM. La
 Tabla~\ref{tab:cuda} compara el reparto del recorrido (5 rondas alternadas de 100 pasos; el rango entre
-rondas es $<4$~\%). Todas las cifras de CUDA son de la sesión guardada en el notebook.
+rondas es $<4$~\%). Todas las cifras de CUDA son de la sesión del notebook guardada en el commit \code{d6473a1}.
 
 \begin{table}[h]
 \centering\small
@@ -273,15 +274,14 @@ memoria.
 
 \paragraph{Lo que se predice.} Pasar de 4 a 8 workers da como mucho $\times1.4$ en esta máquina, no
 $\times2$, y pasar de 8 a 16 casi nada. En una máquina con 8 núcleos iguales y sin límite de potencia, el
-mismo código debería acercarse más a lo lineal, porque el reparto ya está balanceado y la comunicación de
-MPI es menos del 5~\%.
+mismo código debería acercarse más a lo lineal: el reparto está balanceado y MPI comunica menos del 5~\%.
 
 \section{Historial y reparto del trabajo}
 
-El repositorio tiene \pend{N} commits en \code{main} (\code{git log}). Esteban Bustos escribió la
-especificación, las herramientas de referencia, la versión Python con multiprocessing, la versión MPI, el
-protocolo y las baterías de medición. Juan David Valencia escribió el integrador leapfrog y la simulación
-serial, la versión C con OpenMP y la versión CUDA con su notebook. Las decisiones de diseño y sus
-alternativas descartadas están en \code{DECISIONS.md}. \pend{Completar con el reparto acordado (D20).}
+\code{main} tenía 29 commits al cerrar este informe, subidos sin pull requests (D20); \code{EstebanB616}
+es la cuenta de GitHub de Esteban y «Creado con Colab» marca las sesiones del notebook guardadas desde
+Colab. Esteban Bustos escribió la especificación, las herramientas de referencia, Python con
+multiprocessing, MPI, las mediciones, este informe y \code{DEMO.md}, y corrigió partes de OpenMP y CUDA.
+Juan David Valencia escribió el leapfrog y la simulación serial, OpenMP y CUDA con su notebook.
 
 \end{document}

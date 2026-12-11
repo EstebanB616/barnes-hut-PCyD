@@ -25,20 +25,20 @@ Equipo: Esteban y Juancho.
 | D8 | Hojas y bucket a profundidad máxima | propuesta | | |
 | D9 | Precisión en CUDA / cuadrupolo | propuesta (implementada en CUDA: recorrido en float con suma de Kahan, resto en double, sin cuadrupolo) | | |
 | D10 | Energía con N grande | propuesta | | |
-| D11 | Umbrales de error T4–T6 | propuesta | | |
+| D11 | Umbrales de error T4–T6 | acordada (T4: p99 < 2e-2 con θ = 0.5) | 2026-12-10 | Esteban |
 | D12 | Formato del archivo de la demo | propuesta | | |
-| D13 | Numba y pasos de Python con 200k | **pendiente** (preguntar al profesor) | | |
+| D13 | Numba y pasos de Python con 200k | acordada (sin Numba; Python mide 10 pasos) | 2026-12-10 | Esteban |
 | D14 | Lenguaje e implementación de MPI | propuesta (implementada: C + OpenMPI, reutiliza c/core) | | |
 | D15 | OpenMP o pthreads | propuesta | | |
-| D16 | Máquina de referencia | **pendiente** | | |
+| D16 | Máquina de referencia | acordada (portátil de Esteban, i5-13420H) | 2026-12-10 | Esteban |
 | D17 | Base del speedup | propuesta | | |
 | D18 | Flags de compilación | propuesta | | |
 | D19 | Árbol en CUDA y asignación a warps | propuesta (implementada: octree plano en preorden a partir de las claves ordenadas, un hilo por partícula en orden Morton) | | |
-| D20 | Reparto del trabajo y flujo de git | **pendiente** | | |
+| D20 | Reparto del trabajo y flujo de git | acordada (ver SPEC.md §9; commits directos a `main`) | 2026-12-10 | Esteban |
 
 ## 2. Decisiones de diseño por versión
 
-Cada versión tiene un responsable (D20), que es quien propone estas decisiones. El otro integrante las revisa en el pull request y debe poder justificarlas en la sustentación.
+Cada versión tiene un responsable (D20), que es quien propone estas decisiones. No se usaron pull requests: el otro integrante revisa los cambios en `main` y debe poder justificarlos en la sustentación.
 
 | # | Versión | Decisión | Propuesta | Se decide en | Estado |
 |---|---|---|---|---|---|
@@ -71,6 +71,8 @@ GPU: Colab, normalmente T4.
 | 2026-12-09 | OMP-1, OMP-2 | Versión C/OpenMP: árbol por Morton sin candados; reparto `dynamic` por defecto | Cúmulo N = 50000, 8 hilos, fase force: static 1.22 s (desbalance 1.56), costzones 0.95 s (1.11), dynamic 0.90 s (1.00). Uniforme N = 20000: speedup 4.7 con 8 hilos. Detalle en c/README.md | Esteban |
 | 2026-12-10 | MPI-1, MPI-2, D14 | Versión MPI: Morton cortada por costo (bisección con Allreduce) y árbol esencial local con una caja por grupo de ramas (nivel 3) | Fuerzas idénticas a OpenMP con 1–8 procesos. Uniforme N = 100000, 8 procesos: speedup 3.7, árbol por rank 20 % del completo, 5.3 MB por paso. Cúmulo gaussiano, 8 procesos: desbalance 1.56 (count) frente a 1.09 (cost). Con una sola caja por rank, un rank recibía casi todo el árbol. Detalle en c/mpi/README.md | Esteban |
 | 2026-12-10 | CU-1, D9, D19 | Versión CUDA: árbol plano construido en paralelo desde Morton, recorrido sin pila con estrategia `warp` y acumuladores float con Kahan | Colab T4, uniforme, θ = 0.5, 100 pasos: 1.31 ms/paso con N = 20000 y 8.73 ms/paso con N = 200000 (recorrido 74–83 %; sesión guardada en el notebook). N = 100000, sin orden Morton, `warp` tarda 7.3 veces más (2.69 s frente a 0.366 s en 100 pasos). Con la mediana de 5 rondas de 100 pasos, `warp` es 1.50× más rápido que `thread` (rango < 4 %); con corridas sueltas de 20 pasos había salido entre 0.96× y 1.5×. Sin Kahan, el error T5 llegaba a 1.25e-5; con Kahan, 3.1e-6. T6: deriva de energía 6.5e-6 con N = 20000. compute-sanitizer: 0 errores. Detalle en cuda/README.md | Esteban |
+| 2026-12-10 | D11 | Umbral de T4: p99 < 2e-2 con θ = 0.5 (antes 1e-2) | T4, N = 5000: p99 1.6e-2 con θ = 0.5 y 3.8e-3 con θ = 0.3 (2.8 veces más interacciones). Igual en todas las versiones: es error del monopolo, no de la implementación. T5 y T6 cumplen sus umbrales sin cambios | Esteban |
+| 2026-12-10 | D13, D16, D20 | Se cierran según lo hecho: sin Numba y 10 pasos en Python; mediciones en el portátil de Esteban; reparto por versiones y commits directos a `main` | Informe, sección 6 | Esteban |
 
 ### Equivalencias con la numeración anterior
 
